@@ -2,8 +2,8 @@ import Link from "next/link";
 
 /**
  * 动态路由 /:slug，覆盖三类页面：
- *  1. site/config.json 声明的 posts（文章）
- *  2. site/config.json 声明的 pages（独立页）
+ *  1. 配置（site/config.json 或环境变量）声明的 posts（文章）
+ *  2. 配置声明的 pages（独立页）
  *  3. Notion 根页面自动发现的一级子页面（路由名即页面 ID）
  */
 export async function getStaticPaths() {

@@ -21,7 +21,11 @@ Nanotion 的思路是**职责分离**：
 
 1. **Fork** 本仓库到你的 GitHub 账号。
 2. 在 Notion 里建一个页面（或用你现有的笔记首页），右上角 **Share → 开放到网络**，复制链接。
-3. 在仓库里把 `site.example/` 复制为 `site/`，编辑 `site/config.json`：
+3. 填配置，**两种方式任选其一**（同时存在时按字段合并，环境变量优先）：
+
+   **方式 A · 配置文件**（跟着仓库走，改完 push 即部署）
+
+   把 `site.example/` 复制为 `site/`，编辑 `site/config.json`：
 
    ```jsonc
    {
@@ -36,24 +40,40 @@ Nanotion 的思路是**职责分离**：
    }
    ```
 
+   **方式 B · 环境变量**（配置不进仓库，上游更新零污染）
+
+   最简只需一条：`NOTION_PAGE_ID = 你的 notion.site 链接`。其余字段想覆盖哪个就加哪个（见下表），或把整份 JSON 塞进 `NANOTION_CONFIG` 一条变量。本地开发写进 `.env.local`（已 gitignore），线上在 Vercel **Settings → Environment Variables** 填写后重新部署即可。
+
 4. 提交推送，去 [Vercel](https://vercel.com) 导入这个仓库，等构建完成即可访问。
 
 ### 本地预览
 
 ```bash
 npm install
-cp -r site.example site   # 然后编辑 site/config.json
+cp -r site.example site   # 方式 A：然后编辑 site/config.json
 npm run dev               # http://localhost:3000
 ```
 
-## 配置详解（`site/config.json`）
+## 配置详解
 
-- `notionPageId`：站点根页面。支持 32 位 ID、带横线 ID、或整条 `notion.site`/`notion.so` 链接。根页面下的**一级子页面会自动被抓取并生成路由**。
-- `title` / `description` / `favicon` / `avatar`：站点级信息，全部来自 GitHub，不碰 Notion。
-- `revalidate`：ISR 再验证秒数。改完 Notion 内容，最迟在此间隔后（或手动触发 Vercel 重新部署）生效。
-- `posts[]`：文章索引。每篇只需在 Notion 放**一个纯正文页面**，标题/日期/标签/摘要都写在这里。`draft: true` 可临时隐藏。
-- `pages[]`：独立页面（关于我、作品等），结构同 posts。
-- `nav[]` / `footer`：自定义导航与页脚，不填则自动生成。
+所有字段都可以写在 `site/config.json`（方式 A）或环境变量（方式 B）里。
+
+| 字段 | 环境变量 | 说明 |
+|---|---|---|
+| `notionPageId` | `NOTION_PAGE_ID` | 站点根页面。支持 32 位 ID、带横线 ID、或整条 `notion.site`/`notion.so` 链接。根页面下的**一级子页面会自动被抓取并生成路由**。 |
+| `title` | `NANOTION_TITLE` | 站点名称，来自 GitHub 侧，不碰 Notion。 |
+| `description` | `NANOTION_DESCRIPTION` | SEO 描述。 |
+| `favicon` / `avatar` | `NANOTION_FAVICON` / `NANOTION_AVATAR` | 站点图标与头像。 |
+| `revalidate` | `NANOTION_REVALIDATE` | ISR 再验证秒数。改完 Notion 内容，最迟在此间隔后（或手动触发 Vercel 重新部署）生效。 |
+| `maxCrawlPages` | `NANOTION_MAX_CRAWL_PAGES` | 自动发现子页面的数量上限。 |
+| `posts[]` | `NANOTION_POSTS`（JSON 数组） | 文章索引。每篇只需在 Notion 放**一个纯正文页面**，标题/日期/标签/摘要都写在这里。`draft: true` 可临时隐藏。 |
+| `pages[]` | `NANOTION_PAGES`（JSON 数组） | 独立页面（关于我、作品等），结构同 posts。 |
+| `nav[]` / `footer` | `NANOTION_NAV` / `NANOTION_FOOTER`（JSON） | 自定义导航与页脚，不填则自动生成。 |
+
+> 环境变量名也可以用 `SITE_` 前缀的别名（如 `SITE_TITLE`），以及 `NANOTION_NOTION_PAGE_ID`。
+>
+> **Vercel 容量提示**：单个变量值上限 64 KB（同时是整个项目所有变量的总量上限）。`NANOTION_CONFIG`
+> 整包写法适合中小站点；文章索引特别大时建议改用方式 A 的配置文件，或拆分单字段变量。
 
 ## 设计取舍
 
