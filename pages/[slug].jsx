@@ -1,23 +1,16 @@
 import Link from "next/link";
 
-/** 标题 -> URL slug（与 lib/render.js 的锚点规则保持一致的简化版） */
-function slugifyTitle(text) {
-  return String(text || "")
-    .toLowerCase()
-    .replace(/[^\w\u4e00-\u9fff-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-}
-
 /**
- * 动态路由 /:slug，覆盖三类页面：
+ * 动态路由 /:slug，覆盖四类页面：
  *  1. 配置（Vercel 环境变量）声明的 posts（文章）
  *  2. 配置声明的 pages（独立页）
- *  3. Notion 根页面自动发现的一级子页面（路由名即页面 ID；
- *     构建后新增的子页面由 fallback blocking 按需渲染）
+ *  3. Notion 根页面自动发现的一级子页面（标题 slug 与页面 ID 两种形态）
+ *  4. 更深层级的子页面——不走预生成，由 fallback blocking 按需解析渲染，
+ *     标题短地址冷启动时由 findPageBySlug 逐层查找兜底
  */
 export async function getStaticPaths() {
   const { config } = await import("../lib/config");
+  const { slugifyTitle } = await import("../lib/notion");
   const paths = new Map();
 
   for (const p of config.posts) {
@@ -56,7 +49,8 @@ export async function getStaticProps({ params }) {
     return { notFound: true };
   }
 
-  const { discoverSite, getPageRecordMap, discovered } = await import("../lib/notion");
+  const { discoverSite, getPageRecordMap, discovered, findPageBySlug, registerChildren } =
+    await import("../lib/notion");
   const { renderPageHtml } = await import("../lib/render");
 
   const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
@@ -64,15 +58,20 @@ export async function getStaticProps({ params }) {
   const post = config.posts.find((p) => p.slug === slug && !p.draft);
   const page = config.pages.find((p) => p.slug === slug);
 
-  // 解析顺序：配置声明的 pageId > 路由名本身就是 32 位页面 ID > 标题 slug 反查子页面
-  // （第三种让按需渲染的新文章拿到 /文章标题 这样的可读地址，而不必等重新部署）
+  // 解析顺序：配置声明的 pageId > discovered 登记过的路由 > 路由名本身是 32 位页面 ID
+  // > 逐层查找标题 slug（覆盖深层页面在冷启动实例上的短地址）
   let pageId = post?.pageId || page?.pageId || null;
   if (!pageId) {
-    if (/^[0-9a-f]{32}$/i.test(slug)) pageId = slug.toLowerCase();
-    else if (root) {
-      const hit = root.children.find((c) => slugifyTitle(c.title) === slug);
-      if (hit) pageId = hit.id;
+    for (const [pid, d] of discovered) {
+      if (d.slug === slug) {
+        pageId = pid;
+        break;
+      }
     }
+  }
+  if (!pageId && /^[0-9a-f]{32}$/i.test(slug)) pageId = slug.toLowerCase();
+  if (!pageId && root) {
+    pageId = await findPageBySlug(config.rootPageId, slug, { spaceHost: config.spaceHost });
   }
   if (!pageId) return { notFound: true };
 
@@ -80,10 +79,13 @@ export async function getStaticProps({ params }) {
     discovered.set(pageId, { slug, title: post?.title || page?.title || "" });
   }
 
-  const recordMap = await getPageRecordMap(pageId);
+  const recordMap = await getPageRecordMap(pageId, config.spaceHost);
   if (!recordMap || !recordMap.block[pageId]) {
     return { notFound: true };
   }
+
+  // 登记本页的子页面：渲染时页面内的子页链接就能指向站内路由而不是外链
+  registerChildren(recordMap, pageId);
 
   const { html, title } = renderPageHtml(recordMap, pageId);
   const docTitle = post?.title || page?.title || title || site.title;
