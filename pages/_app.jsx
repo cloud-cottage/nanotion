@@ -2,6 +2,20 @@ import "../styles/globals.css";
 import Head from "next/head";
 import Link from "next/link";
 
+const REPO_URL = "https://github.com/cloud-cottage/nanotion";
+
+/** 页脚预留署名：默认页脚与自定义 footerHtml 都会自动追加 */
+function PoweredBy() {
+  return (
+    <span className="powered-by">
+      Powered by{" "}
+      <a href={REPO_URL} target="_blank" rel="noreferrer">
+        Nanotion
+      </a>
+    </span>
+  );
+}
+
 /**
  * 全站布局：页头（品牌 + 导航）、页脚。
  * 展示配置来自 pageProps.site（服务端 siteView() 下发），本组件不直接读取本地文件。
@@ -50,22 +64,29 @@ export default function App({ Component, pageProps }) {
         </main>
 
         {site.footerHtml ? (
-          <div className="site-footer-custom" dangerouslySetInnerHTML={{ __html: site.footerHtml }} />
+          <footer className="site-footer site-footer-custom">
+            <span dangerouslySetInnerHTML={{ __html: site.footerHtml }} />
+            <PoweredBy />
+          </footer>
         ) : (
           <footer className="site-footer">
-            <span>{site.footer?.text || ""}</span>
-            {Array.isArray(site.footer?.links) && site.footer.links.length > 0 && (
-              <span>
-                {site.footer.links.map((l, i) => (
-                  <span key={i}>
-                    {i > 0 && " · "}
-                    <a href={l.href} target="_blank" rel="noreferrer">
-                      {l.label}
-                    </a>
-                  </span>
-                ))}
-              </span>
-            )}
+            <span>
+              {site.footer?.text || ""}
+              {Array.isArray(site.footer?.links) && site.footer.links.length > 0 && (
+                <>
+                  {site.footer.text ? " " : ""}
+                  {site.footer.links.map((l, i) => (
+                    <span key={i}>
+                      {(i > 0 || site.footer.text) && " · "}
+                      <a href={l.href} target="_blank" rel="noreferrer">
+                        {l.label}
+                      </a>
+                    </span>
+                  ))}
+                </>
+              )}
+            </span>
+            <PoweredBy />
           </footer>
         )}
       </div>

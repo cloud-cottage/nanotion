@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * 首页。
- * - 未配置（环境变量与 site/config.json 皆空）：显示引导页。
+ * - 未配置（环境变量为空）：显示引导页。
  * - 已配置：渲染 Notion 根页面正文；若配置了 posts 则附带文章列表。
  */
 export async function getStaticProps() {
@@ -46,7 +46,7 @@ export default function Home({ unconfigured, fetchError, rootHtml, posts = [], s
         <h2>无法读取 Notion 页面</h2>
         <p>
           请确认你的 Notion 页面已通过 <strong>Share → 开放到网络（Share to web）</strong> 公开，
-          并检查环境变量 <code>NOTION_PAGE_ID</code>（或本地 <code>site/config.json</code>）里的链接：
+          并检查 Vercel 环境变量 <code>NOTION_PAGE_ID</code> 里的链接：
           整条分享链接、带横线 ID、裸 32 位 ID 均可，关键是末尾要有那串 32 位页面 ID。
         </p>
       </div>
@@ -122,8 +122,9 @@ function SetupGuide() {
         Nanotion 专为免费版 Notion 设计：<strong>正文放 Notion，站点设置放 Vercel 环境变量，
         GitHub 只存代码</strong>——Notion 的 1000 块额度、仓库的 push、平台的部署各省到最少。
       </p>
-      <p>本地开发预览：复制 <code>site.example</code> 为 <code>site</code> 填好配置后{" "}
-      <code>npm run dev</code>（<code>site/</code> 已被 gitignore，不会进仓库）。</p>
+      <p>本地开发预览同样只用环境变量，配置不进任何文件：
+      <code>NOTION_PAGE_ID=你的链接 npm run dev</code>（也可写进 <code>.env.local</code>，
+      该文件已被 gitignore）。</p>
     </div>
   );
 }

@@ -65,7 +65,7 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 > 页面 ID 也可以不经过 Share 菜单获取：任意 Notion 页面 URL 末尾的那串就是。但**无论哪种方式拿到 ID，Share to web 都必须开启**，否则部署时取数为空、站点回落到引导页。
 
-所有字段都可以写在环境变量（推荐）或本地 `site/config.json` 里。线上配置**推荐只放环境变量**（Vercel：Settings → Environment Variables）；本地开发两边同时存在时按字段合并，环境变量优先。
+所有字段**只**写在环境变量里（Vercel：Settings → Environment Variables）。站点定制化数据不进 git、也不存本地文件——Nanotion 运行时只读环境变量；本地开发同样用环境变量注入，见[本地开发](#本地开发)。
 
 | 字段 | 环境变量 | 说明 |
 |---|---|---|
@@ -105,22 +105,21 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 </header>
 ```
 
-`NANOTION_FOOTER_HTML` 示例：
+`NANOTION_FOOTER_HTML` 示例（只写内容片段，外层 `<footer>` 结构和署名自动保留）：
 
 ```html
-<footer class="site-footer">
-  <span>© 2026 潘 pia · 保留所有权利</span>
-  <span>
-    <a href="https://github.com/yourname" target="_blank">GitHub</a> ·
-    <a href="mailto:me@example.com">邮件</a> ·
-    <a href="/rss.xml">RSS</a>
-  </span>
-</footer>
+<span>© 2026 潘 pia · 保留所有权利</span>
+<span>
+  <a href="https://github.com/yourname" target="_blank">GitHub</a> ·
+  <a href="mailto:me@example.com">邮件</a> ·
+  <a href="/rss.xml">RSS</a>
+</span>
 ```
 
 两点注意：
 
-- **链接用 `<a href>` 而不是 Next.js 的 `<Link>`**——这段 HTML 是原样注入的，站内跳转用普通 `<a>` 即可（浏览器整页跳转，静态站无感）。
+- **署名固定保留**：页脚末尾的 `Powered by Nanotion`（链接到本仓库）由代码自动追加，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都一样——你的片段里**不要**再包 `<footer>` 标签、也不必手写署名，Nanotion 靠这个署名获得传播。
+- **链接用 `<a href>` 而不是 Next.js 的 `<Link>`**——这段 HTML 是原样输出的，站内跳转用普通 `<a>` 即可（浏览器整页跳转，静态站无感）。
 - 放统计脚本（如 `<script>` 标签）同样支持，但请只放**你自己信任的代码**，它会出现在每一个页面上。
 
 也可以塞进 `NANOTION_CONFIG` 整包（值里的双引号需要转义，纯 HTML 片段写法更直观，建议单独建两个变量）。
@@ -145,11 +144,18 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 ### 本地开发
 
+配置只从环境变量读取，本地开发同样如此——不建任何配置文件：
+
 ```bash
 npm install
-cp -r site.example site   # 编辑 site/config.json（已 gitignore，不会提交）
-npm run dev               # http://localhost:3000
-# 或者：NOTION_PAGE_ID=你的链接 npm run dev
+NOTION_PAGE_ID=你的notion链接 npm run dev   # http://localhost:3000
+```
+
+变量较多时写进项目根目录的 `.env.local`（Next.js 自动加载，且已被 gitignore，不会被提交）：
+
+```bash
+NOTION_PAGE_ID=https://你的名字.notion.site/xxx-43d3d38642c980ff858bcf172d319a89
+NANOTION_TITLE=我的站点
 ```
 
 ## 设计取舍
