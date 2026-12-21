@@ -23,43 +23,51 @@ export default function App({ Component, pageProps }) {
         <meta property="og:description" content={desc} />
       </Head>
       <div className="container">
-        <header className="site-header">
-          <Link href="/" className="brand">
-            {site.avatar ? <img src={site.avatar} alt="" /> : null}
-            <span>{site.title || "Nanotion"}</span>
-          </Link>
-          {nav.length > 0 && (
-            <nav className="site-nav">
-              <ul>
-                {nav.map((n) => (
-                  <li key={n.href}>
-                    <Link href={n.href}>{n.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-        </header>
+        {site.headerHtml ? (
+          <div className="site-header-custom" dangerouslySetInnerHTML={{ __html: site.headerHtml }} />
+        ) : (
+          <header className="site-header">
+            <Link href="/" className="brand">
+              {site.avatar ? <img src={site.avatar} alt="" /> : null}
+              <span>{site.title || "Nanotion"}</span>
+            </Link>
+            {nav.length > 0 && (
+              <nav className="site-nav">
+                <ul>
+                  {nav.map((n) => (
+                    <li key={n.href}>
+                      <Link href={n.href}>{n.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+          </header>
+        )}
 
         <main>
           <Component {...pageProps} />
         </main>
 
-        <footer className="site-footer">
-          <span>{site.footer?.text || ""}</span>
-          {Array.isArray(site.footer?.links) && site.footer.links.length > 0 && (
-            <span>
-              {site.footer.links.map((l, i) => (
-                <span key={i}>
-                  {i > 0 && " · "}
-                  <a href={l.href} target="_blank" rel="noreferrer">
-                    {l.label}
-                  </a>
-                </span>
-              ))}
-            </span>
-          )}
-        </footer>
+        {site.footerHtml ? (
+          <div className="site-footer-custom" dangerouslySetInnerHTML={{ __html: site.footerHtml }} />
+        ) : (
+          <footer className="site-footer">
+            <span>{site.footer?.text || ""}</span>
+            {Array.isArray(site.footer?.links) && site.footer.links.length > 0 && (
+              <span>
+                {site.footer.links.map((l, i) => (
+                  <span key={i}>
+                    {i > 0 && " · "}
+                    <a href={l.href} target="_blank" rel="noreferrer">
+                      {l.label}
+                    </a>
+                  </span>
+                ))}
+              </span>
+            )}
+          </footer>
+        )}
       </div>
     </>
   );

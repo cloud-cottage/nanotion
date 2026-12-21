@@ -36,5 +36,11 @@
     "links": [
       { "label": "Nanotion", "href": "https://github.com/cloud-cottage/nanotion" }
     ]
-  }
+  },
+
+  "_headerHtml": "可选：填了则整块替换默认页头（含导航）。写任意 HTML，复用 class=\"site-header\"/\"brand\"/\"site-nav\" 可沿用内置样式。",
+  "headerHtml": "",
+
+  "_footerHtml": "可选：填了则整块替换默认页脚。",
+  "footerHtml": ""
 }

@@ -78,6 +78,52 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | `posts[]` | `NANOTION_POSTS`（JSON 数组） | 文章索引，用来给文章配自定义短地址、日期、标签、摘要、封面文案。每篇文章在 Notion 里仍只需**一个纯正文页面**。`draft: true` 可临时隐藏。 |
 | `pages[]` | `NANOTION_PAGES`（JSON 数组） | 独立页面（关于我、作品等），结构同 posts。 |
 | `nav[]` / `footer` | `NANOTION_NAV` / `NANOTION_FOOTER`（JSON） | 自定义导航与页脚，不填则自动生成。 |
+| `headerHtml` | `NANOTION_HEADER_HTML` | **整块替换页头 HTML**，见下文「自定义页头/页脚 HTML」。 |
+| `footerHtml` | `NANOTION_FOOTER_HTML` | **整块替换页脚 HTML**。 |
+
+### 自定义页头/页脚 HTML（直接粘贴进 Vercel）
+
+`NANOTION_HEADER_HTML` / `NANOTION_FOOTER_HTML` 的值就是**原样输出的 HTML 片段**，适合想要完全掌控页头页脚（自加 logo、社交图标、备案信息、统计脚本等）的场景。填了它就**整块替换**默认结构（含 `title`/`nav`/`footer` 生成的部分）；不填则维持默认。
+
+片段里复用 `site-header`、`brand`、`site-nav`、`site-footer` 这几个类名即可自动继承 Nanotion 的内置样式（含移动端适配）。
+
+`NANOTION_HEADER_HTML` 示例——整段复制粘贴到 Vercel 环境变量的 Value 框：
+
+```html
+<header class="site-header">
+  <a class="brand" href="/">
+    <img src="https://www.notion.so/images/logo-square.png" alt="logo" />
+    <span>潘 pia 的小站</span>
+  </a>
+  <nav class="site-nav">
+    <ul>
+      <li><a href="/">首页</a></li>
+      <li><a href="/about">关于</a></li>
+      <li><a href="https://github.com/yourname" target="_blank">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+```
+
+`NANOTION_FOOTER_HTML` 示例：
+
+```html
+<footer class="site-footer">
+  <span>© 2026 潘 pia · 保留所有权利</span>
+  <span>
+    <a href="https://github.com/yourname" target="_blank">GitHub</a> ·
+    <a href="mailto:me@example.com">邮件</a> ·
+    <a href="/rss.xml">RSS</a>
+  </span>
+</footer>
+```
+
+两点注意：
+
+- **链接用 `<a href>` 而不是 Next.js 的 `<Link>`**——这段 HTML 是原样注入的，站内跳转用普通 `<a>` 即可（浏览器整页跳转，静态站无感）。
+- 放统计脚本（如 `<script>` 标签）同样支持，但请只放**你自己信任的代码**，它会出现在每一个页面上。
+
+也可以塞进 `NANOTION_CONFIG` 整包（值里的双引号需要转义，纯 HTML 片段写法更直观，建议单独建两个变量）。
 
 **整包写法（推荐）**：一条 `NANOTION_CONFIG` 装下全部设置，Vercel 控制台里直接粘贴：
 

@@ -176,6 +176,18 @@ a {
   color: inherit;
 }
 
+/* 自定义 header/footer HTML（NANOTION_HEADER_HTML / NANOTION_FOOTER_HTML）。
+   容器只负责与正文之间的间距，视觉样式沿用内置类：
+   自定义片段里继续写 class="site-header" / "site-footer" / "brand" / "site-nav"
+   即可复用现有外观；完全自定义结构也不会塌陷。 */
+.site-header-custom {
+  margin-bottom: 28px;
+}
+
+.site-footer-custom {
+  margin-top: 48px;
+}
+
 .child-page-link {
   display: inline-block;
   margin: 2px 0;
