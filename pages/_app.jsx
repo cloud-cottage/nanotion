@@ -1,0 +1,66 @@
+import "../styles/globals.css";
+import Head from "next/head";
+import Link from "next/link";
+
+/**
+ * 全站布局：页头（品牌 + 导航）、页脚。
+ * 展示配置来自 pageProps.site（服务端 siteView() 下发），本组件不直接读取本地文件。
+ */
+export default function App({ Component, pageProps }) {
+  const site = pageProps.site || {};
+  const nav = site.nav || [];
+  const title = pageProps.seoTitle || site.title || "Nanotion";
+  const desc = pageProps.seoDesc || site.description || "";
+
+  return (
+    <>
+      <Head>
+        <title>{title}</title>
+        <meta name="description" content={desc} />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="icon" href={site.favicon || "/favicon.svg"} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={desc} />
+      </Head>
+      <div className="container">
+        <header className="site-header">
+          <Link href="/" className="brand">
+            {site.avatar ? <img src={site.avatar} alt="" /> : null}
+            <span>{site.title || "Nanotion"}</span>
+          </Link>
+          {nav.length > 0 && (
+            <nav className="site-nav">
+              <ul>
+                {nav.map((n) => (
+                  <li key={n.href}>
+                    <Link href={n.href}>{n.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </header>
+
+        <main>
+          <Component {...pageProps} />
+        </main>
+
+        <footer className="site-footer">
+          <span>{site.footer?.text || ""}</span>
+          {Array.isArray(site.footer?.links) && site.footer.links.length > 0 && (
+            <span>
+              {site.footer.links.map((l, i) => (
+                <span key={i}>
+                  {i > 0 && " · "}
+                  <a href={l.href} target="_blank" rel="noreferrer">
+                    {l.label}
+                  </a>
+                </span>
+              ))}
+            </span>
+          )}
+        </footer>
+      </div>
+    </>
+  );
+}

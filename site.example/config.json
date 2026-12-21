@@ -1,0 +1,40 @@
+{
+  "_help": "复制本目录为 site/ 并改成你自己的配置。site/ 会提交进你的 fork 仓库，上游 nanotion 仓库不存在该路径，因此拉取上游更新时永不冲突。",
+  "_notionPageId": "支持三种写法：32位页面ID、带横线ID、或整条 notion.site / notion.so 链接",
+  "notionPageId": "",
+
+  "title": "My Nanotion",
+  "description": "一个由 Notion 驱动的极简个人站",
+  "favicon": "/favicon.svg",
+  "avatar": "",
+
+  "_revalidate": "构建后按需再验证秒数，Notion 内容更新最迟在此间隔后生效",
+  "revalidate": 300,
+
+  "_posts": "可选：把文章元数据放在这里而不是 Notion 数据库里，省下大量 block。每篇文章在 Notion 里只需一个纯正文页面。",
+  "posts": [
+    {
+      "slug": "hello-world",
+      "pageId": "",
+      "title": "示例文章",
+      "date": "2026-12-21",
+      "tags": ["示例"],
+      "summary": "文章的 GitHub 侧摘要，不占 Notion block",
+      "draft": true
+    }
+  ],
+
+  "_pages": "可选：独立页面（关于我、作品集等），同样只存 pageId 与展示名",
+  "pages": [],
+
+  "_nav": "可选：顶部导航。不填则自动根据 pages/posts 生成",
+  "nav": [],
+
+  "_footer": "可选",
+  "footer": {
+    "text": "Powered by Nanotion",
+    "links": [
+      { "label": "Nanotion", "href": "https://github.com/cloud-cottage/nanotion" }
+    ]
+  }
+}
