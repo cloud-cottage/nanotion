@@ -27,7 +27,7 @@ export async function getStaticPaths() {
 
   if (config.rootPageId) {
     const { discoverSite } = await import("../lib/notion");
-    const root = await discoverSite(config.rootPageId, config.maxCrawlPages);
+    const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
     if (root) {
       // 预生成构建时已知的子页面（页面 ID 与标题两种形态）；
       // 构建后 Notion 里新增的页面由 fallback blocking 按需渲染。
@@ -59,7 +59,7 @@ export async function getStaticProps({ params }) {
   const { discoverSite, getPageRecordMap, discovered } = await import("../lib/notion");
   const { renderPageHtml } = await import("../lib/render");
 
-  const root = await discoverSite(config.rootPageId, config.maxCrawlPages);
+  const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
 
   const post = config.posts.find((p) => p.slug === slug && !p.draft);
   const page = config.pages.find((p) => p.slug === slug);

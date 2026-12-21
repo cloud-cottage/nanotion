@@ -53,12 +53,15 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 | 写法 | 示例 |
 | --- | --- |
-| 分享链接 `notion.site`（开启公开后最常见） | `https://panpia.notion.site/My-Site-6b7b70b490a54755911ab872b1215b01` |
-| 分享链接 `notion.so` | `https://www.notion.so/My-Site-6b7b70b490a54755911ab872b1215b01` |
-| 带横线的页面 ID | `6b7b70b4-90a5-4755-911a-b872b1215b01` |
-| 裸 32 位页面 ID | `6b7b70b490a54755911ab872b1215b01` |
+| 分享链接 `notion.site`（开启公开后最常见） | `https://panpia.notion.site/Pan-Pacific-Islands-Allieance-43d3d38642c980ff858bcf172d319a89` |
+| 新版客户端链接 `app.notion.com` | `https://app.notion.com/p/panpia/页面标题-43d3d38642c980ff858bcf172d319a89?source=copy_link` |
+| 老版链接 `notion.so` | `https://www.notion.so/My-Site-6b7b70b490a54755911ab872b1215b01` |
+| 带横线的页面 ID | `43d3d386-42c9-80ff-858b-cf172d319a89` |
+| 裸 32 位页面 ID | `43d3d38642c980ff858bcf172d319a89` |
 
-真正起作用的是链接**末尾的 32 位十六进制字符串**；前面的 `My-Site-` 只是页面标题生成的可读前缀，你改标题它会变，但 Nanotion 只认末尾的 ID——所以**粘贴整条链接永远不会错**。链接尾巴上的 `?pvs=25` 之类参数也会被自动忽略。
+真正起作用的是链接**末尾的 32 位十六进制字符串**；前面的 `Pan-Pacific-Islands-…` 只是页面标题生成的可读前缀，你改标题它会变，但 Nanotion 只认末尾的 ID——所以**粘贴整条链接永远不会错**。链接尾巴上的 `?source=copy_link`、`?pvs=25` 之类参数也会被自动忽略。
+
+> **新版 Notion 工作区提示**：如果你复制出来的是 `app.notion.com/p/…` 这种链接，照贴不误——Nanotion 会自动改从你站点的公开域名（`xxx.notion.site`）取数据。但**必须先 Share → 开放到网络**；只在 app.notion.com 里能看到、没有公开链接的页面，匿名取数一定失败（接口返回 `publicAccessRole: none`）。
 
 > 页面 ID 也可以不经过 Share 菜单获取：任意 Notion 页面 URL 末尾的那串就是。但**无论哪种方式拿到 ID，Share to web 都必须开启**，否则部署时取数为空、站点回落到引导页。
 

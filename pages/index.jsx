@@ -16,7 +16,7 @@ export async function getStaticProps() {
   const { discoverSite } = await import("../lib/notion");
   const { renderPageHtml } = await import("../lib/render");
 
-  const root = await discoverSite(config.rootPageId, config.maxCrawlPages);
+  const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
   if (!root) {
     return { revalidate: config.revalidate, props: { fetchError: true, site } };
   }
@@ -103,7 +103,7 @@ function SetupGuide() {
             <li>
               <code>NOTION_PAGE_ID</code> 支持四种写法，任选其一：整条分享链接{" "}
               <code>https://你的名字.notion.site/页面标题-6b7b70b4…15b01</code>、{" "}
-              <code>notion.so</code> 链接、带横线 ID{" "}
+              <code>app.notion.com</code> / <code>notion.so</code> 链接、带横线 ID{" "}
               <code>6b7b70b4-90a5-4755-911a-b872b1215b01</code>、或裸 32 位 ID{" "}
               <code>6b7b70b490a54755911ab872b1215b01</code>。
             </li>
