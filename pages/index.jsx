@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * 首页。
- * - 未配置 site/config.json：显示引导页。
+ * - 未配置（环境变量与 site/config.json 皆空）：显示引导页。
  * - 已配置：渲染 Notion 根页面正文；若配置了 posts 则附带文章列表。
  */
 export async function getStaticProps() {
@@ -95,24 +95,18 @@ function SetupGuide() {
           <strong>Share → 开放到网络</strong>，复制页面链接。
         </li>
         <li>
-          二选一填写配置：
-          <ul>
-            <li>
-              <strong>配置文件</strong>：把仓库里的 <code>site.example</code> 目录复制为 <code>site</code>，
-              在 <code>site/config.json</code> 里粘贴上一步的链接到 <code>notionPageId</code>。
-            </li>
-            <li>
-              <strong>环境变量</strong>（适合 Vercel，配置不进仓库）：只填一条{" "}
-              <code>NOTION_PAGE_ID</code>，或把整份 JSON 塞进 <code>NANOTION_CONFIG</code>。
-            </li>
-          </ul>
+          在 Vercel 项目的 <strong>Settings → Environment Variables</strong> 里加一条{" "}
+          <code>NOTION_PAGE_ID</code>，值就是上一步的链接（站点名称、文章索引等整份设置也可以塞进一条{" "}
+          <code>NANOTION_CONFIG</code>），然后重新部署。
         </li>
-        <li>提交并推送到你自己的 fork 仓库，在 Vercel 导入该仓库，等待构建完成即可访问。</li>
+        <li>此后改内容只在 Notion 里改——新文章首次被访问时会自动上线，不用碰 GitHub。</li>
       </ol>
       <p>
-        Nanotion 专为免费版 Notion 设计：<strong>正文放 Notion，文章标题/标签/摘要/站点设置放在
-        GitHub（配置文件或环境变量）</strong>，尽可能省下 1000 块的 block 额度。
+        Nanotion 专为免费版 Notion 设计：<strong>正文放 Notion，站点设置放 Vercel 环境变量，
+        GitHub 只存代码</strong>——Notion 的 1000 块额度、仓库的 push、平台的部署各省到最少。
       </p>
+      <p>本地开发预览：复制 <code>site.example</code> 为 <code>site</code> 填好配置后{" "}
+      <code>npm run dev</code>（<code>site/</code> 已被 gitignore，不会进仓库）。</p>
     </div>
   );
 }

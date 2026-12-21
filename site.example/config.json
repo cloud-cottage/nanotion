@@ -1,5 +1,5 @@
 {
-  "_help": "复制本目录为 site/ 并改成你自己的配置。site/ 会提交进你的 fork 仓库，上游 nanotion 仓库不存在该路径，因此拉取上游更新时永不冲突。",
+  "_help": "本文件只是模板与本地开发示例。线上配置推荐放 Vercel 环境变量（NOTION_PAGE_ID 或 NANOTION_CONFIG），无需动仓库；本地开发可复制本目录为 site/ 使用（site/ 已被 gitignore，永不提交）。",
   "_notionPageId": "支持三种写法：32位页面ID、带横线ID、或整条 notion.site / notion.so 链接",
   "notionPageId": "",
 

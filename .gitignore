@@ -5,6 +5,8 @@ out/
 .env
 .env.local
 .env.*.local
+# 个人站点配置只留在本地，线上配置放 Vercel 环境变量，永不进仓库
+site/
 .DS_Store
 npm-debug.log*
 yarn-error.log*
