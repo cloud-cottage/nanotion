@@ -479,6 +479,17 @@ a {
   margin: 4px 0;
 }
 
+/* 正文里的页面/数据库 mention（Notion 的 [[ 链接） */
+.nb-mention {
+  border-bottom: 1px solid rgba(55, 53, 47, 0.4);
+  text-decoration: none;
+}
+.nb-mention-na {
+  border-bottom-style: dotted;
+  opacity: 0.7;
+  cursor: help;
+}
+
 .nb-child-icon {
   margin-right: 4px;
 }
