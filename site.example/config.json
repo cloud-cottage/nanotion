@@ -3,9 +3,15 @@
   "_notionPageId": "支持三种写法：32位页面ID、带横线ID、或整条 notion.site / notion.so 链接",
   "notionPageId": "",
 
-  "title": "My Nanotion",
+  "title": "My nanotion",
   "description": "一个由 Notion 驱动的极简个人站",
   "favicon": "/favicon.svg",
+  "_iconSvg": "可选：整段 <svg>…</svg> 源码粘进 NANOTION_ICON_SVG，即替换默认站点图标（favicon + 品牌图标）。含脚本等不安全内容会被拒绝并回落默认图标。",
+  "iconSvg": "",
+  "_terms": "可选：用户协议正文（Markdown），填 NANOTION_TERMS；不填则显示仓库内置默认文本（/terms）",
+  "terms": "",
+  "_privacy": "可选：隐私条款正文（Markdown），填 NANOTION_PRIVACY；不填则显示仓库内置默认文本（/privacy）",
+  "privacy": "",
   "avatar": "",
 
   "_revalidate": "构建后按需再验证秒数，Notion 内容更新最迟在此间隔后生效",
@@ -30,7 +36,7 @@
   "_nav": "可选：顶部导航。不填则自动根据 pages/posts 生成",
   "nav": [],
 
-  "_footer": "可选。注意：页脚末尾会自动追加 Powered by Nanotion 署名，无需在此重复",
+  "_footer": "可选。注意：页脚末尾会自动追加 Powered by nanotion 署名，无需在此重复",
   "footer": {
     "text": "",
     "links": []
@@ -39,6 +45,6 @@
   "_headerHtml": "可选：填了则整块替换默认页头（含导航）。写任意 HTML，复用 class=\"site-header\"/\"brand\"/\"site-nav\" 可沿用内置样式。",
   "headerHtml": "",
 
-  "_footerHtml": "可选：填了则替换默认页脚内容（外层结构与 Powered by Nanotion 署名自动保留）。只写内层片段，不要再包 <footer>。",
+  "_footerHtml": "可选：填了则替换默认页脚内容（外层结构与 Powered by nanotion 署名自动保留）。只写内层片段，不要再包 <footer>。",
   "footerHtml": ""
 }

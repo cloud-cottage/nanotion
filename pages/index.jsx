@@ -88,7 +88,7 @@ function PostCard({ post }) {
 function SetupGuide() {
   return (
     <div className="setup">
-      <h2>👋 欢迎来到 Nanotion</h2>
+      <h2>👋 欢迎来到 nanotion</h2>
       <p>这是一份未配置的示例站点。三步即可拥有你自己的 Notion 极简站：</p>
       <ol>
         <li>
@@ -119,7 +119,7 @@ function SetupGuide() {
         <li>此后改内容只在 Notion 里改——新文章首次被访问时会自动上线，不用碰 GitHub。</li>
       </ol>
       <p>
-        Nanotion 专为免费版 Notion 设计：<strong>正文放 Notion，站点设置放 Vercel 环境变量，
+        nanotion 专为免费版 Notion 设计：<strong>正文放 Notion，站点设置放 Vercel 环境变量，
         GitHub 只存代码</strong>——Notion 的 1000 块额度、仓库的 push、平台的部署各省到最少。
       </p>
       <p>本地开发预览同样只用环境变量，配置不进任何文件：

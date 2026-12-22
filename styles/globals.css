@@ -160,6 +160,28 @@ a {
   padding-left: 20px;
 }
 
+/* 条款 / 隐私页面 */
+.legal-page {
+  max-width: 720px;
+  margin: 8px auto 0;
+}
+.legal-page h1 {
+  font-size: 26px;
+  margin-bottom: 18px;
+}
+.legal-page h2 {
+  font-size: 19px;
+  margin: 26px 0 10px;
+}
+.legal-page p,
+.legal-page li {
+  line-height: 1.75;
+  color: var(--muted);
+}
+.legal-page ul {
+  padding-left: 22px;
+}
+
 .site-footer {
   margin-top: 48px;
   padding-top: 20px;

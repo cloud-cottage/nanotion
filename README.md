@@ -1,21 +1,21 @@
-# Nanotion
+# nanotion
 
 > Nano Notion —— 把 Notion 公开页变成极简个人站，**专为免费版 Notion 的 block 额度而生**。
 
 受 [NotionNext](https://github.com/notionnext-org/NotionNext) 启发：Fork 本仓库 → 填上你的 Notion 地址 → 部署，就能看到自己的网站。
-但 Nanotion 走的是另一条路线，三个地方各管各的、各省各的：
+但 nanotion 走的是另一条路线，三个地方各管各的、各省各的：
 
 | 存放位置 | 内容 | 更新频率 |
 | --- | --- | --- |
 | **Notion** | 只有正文 | 每天都在写（只耗正文本身该耗的 block） |
 | **Vercel 环境变量** | 站点名/图标/导航/文章索引等全部设置 | 偶尔改，在网页控制台改，**不用 git push** |
-| **GitHub** | 只有 Nanotion 代码 | fork 一次，之后基本不再动 |
+| **GitHub** | 只有 nanotion 代码 | fork 一次，之后基本不再动 |
 
 ## 为什么
 
 Notion 免费版对单个页面的 block 数量有限制，内容一多就容易超量、被迫付费。常见的 Notion 建站方案会把文章标题、标签、分类、摘要、站点配置都塞进 Notion 数据库，这些都会消耗 block。
 
-Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站点名、favicon、导航、页脚全部放 Vercel 环境变量，Notion 里每篇文章就是**一个纯正文页面**，一克多余的 block 都不占。
+nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站点名、favicon、导航、页脚全部放 Vercel 环境变量，Notion 里每篇文章就是**一个纯正文页面**，一克多余的 block 都不占。
 
 ## 快速开始
 
@@ -39,7 +39,7 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | 改某篇文章正文 | Notion 里直接改 | ❌ | ❌（ISR 到 `revalidate` 间隔自动生效） |
 | **写一篇新文章** | Notion 根页面下新建子页面 | ❌ | ❌（首次被访问时按需渲染并缓存；首页文章列表随 ISR 自动带上） |
 | 改站点名/图标/导航 | Vercel 控制台改变量 → Redeploy | ❌ | ✅（在网页上点，不 push） |
-| 升级 Nanotion 代码 | 从上游拉取更新 | 仅此时 | 自动 |
+| 升级 nanotion 代码 | 从上游拉取更新 | 仅此时 | 自动 |
 
 > 可选进阶：在 Vercel **Settings → Git → Deploy Hooks** 生成一个 URL，之后用一个 cron 服务或书签定时 POST 它，即可"改完 Notion 一键全站刷新"，同样不碰 GitHub。
 
@@ -59,20 +59,23 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | 带横线的页面 ID | `43d3d386-42c9-80ff-858b-cf172d319a89` |
 | 裸 32 位页面 ID | `43d3d38642c980ff858bcf172d319a89` |
 
-真正起作用的是链接**末尾的 32 位十六进制字符串**；前面的 `Pan-Pacific-Islands-…` 只是页面标题生成的可读前缀，你改标题它会变，但 Nanotion 只认末尾的 ID——所以**粘贴整条链接永远不会错**。链接尾巴上的 `?source=copy_link`、`?pvs=25` 之类参数也会被自动忽略。
+真正起作用的是链接**末尾的 32 位十六进制字符串**；前面的 `Pan-Pacific-Islands-…` 只是页面标题生成的可读前缀，你改标题它会变，但 nanotion 只认末尾的 ID——所以**粘贴整条链接永远不会错**。链接尾巴上的 `?source=copy_link`、`?pvs=25` 之类参数也会被自动忽略。
 
-> **新版 Notion 工作区提示**：如果你复制出来的是 `app.notion.com/p/…` 这种链接，照贴不误——Nanotion 会自动改从你站点的公开域名（`xxx.notion.site`）取数据。但**必须先 Share → 开放到网络**；只在 app.notion.com 里能看到、没有公开链接的页面，匿名取数一定失败（接口返回 `publicAccessRole: none`）。
+> **新版 Notion 工作区提示**：如果你复制出来的是 `app.notion.com/p/…` 这种链接，照贴不误——nanotion 会自动改从你站点的公开域名（`xxx.notion.site`）取数据。但**必须先 Share → 开放到网络**；只在 app.notion.com 里能看到、没有公开链接的页面，匿名取数一定失败（接口返回 `publicAccessRole: none`）。
 
 > 页面 ID 也可以不经过 Share 菜单获取：任意 Notion 页面 URL 末尾的那串就是。但**无论哪种方式拿到 ID，Share to web 都必须开启**，否则部署时取数为空、站点回落到引导页。
 
-所有字段**只**写在环境变量里（Vercel：Settings → Environment Variables）。站点定制化数据不进 git、也不存本地文件——Nanotion 运行时只读环境变量；本地开发同样用环境变量注入，见[本地开发](#本地开发)。
+所有字段**只**写在环境变量里（Vercel：Settings → Environment Variables）。站点定制化数据不进 git、也不存本地文件——nanotion 运行时只读环境变量；本地开发同样用环境变量注入，见[本地开发](#本地开发)。
 
 | 字段 | 环境变量 | 说明 |
 |---|---|---|
 | `notionPageId` | `NOTION_PAGE_ID` | 站点根页面。支持 32 位 ID、带横线 ID、或整条 `notion.site`/`notion.so` 链接。根页面下的**一级子页面会自动被抓取并生成路由**。 |
 | `title` | `NANOTION_TITLE` | 站点名称，存在 Vercel，不占 Notion block。 |
 | `description` | `NANOTION_DESCRIPTION` | SEO 描述。 |
-| `favicon` / `avatar` | `NANOTION_FAVICON` / `NANOTION_AVATAR` | 站点图标与头像（`favicon` 也可指向外部 URL）。 |
+| `favicon` / `avatar` | `NANOTION_FAVICON` / `NANOTION_AVATAR` | 站点图标与头像的 URL 形式（`favicon` 也可指向外部 URL）。 |
+| `iconSvg` | `NANOTION_ICON_SVG` | **整段 SVG 源码**直接粘贴，替换默认站点图标（favicon 与品牌图标同步生效），见下文「图标定制」。 |
+| `terms` | `NANOTION_TERMS` | 用户协议正文（Markdown），渲染在 `/terms`；不填显示仓库内置默认文本。 |
+| `privacy` | `NANOTION_PRIVACY` | 隐私条款正文（Markdown），渲染在 `/privacy`；不填显示仓库内置默认文本。 |
 | `revalidate` | `NANOTION_REVALIDATE` | ISR 再验证秒数。改完 Notion 内容，最迟在此间隔后生效。 |
 | `maxCrawlPages` | `NANOTION_MAX_CRAWL_PAGES` | 自动发现子页面的数量上限。 |
 | `posts[]` | `NANOTION_POSTS`（JSON 数组） | 文章索引，用来给文章配自定义短地址、日期、标签、摘要、封面文案。每篇文章在 Notion 里仍只需**一个纯正文页面**。`draft: true` 可临时隐藏。 |
@@ -85,7 +88,7 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 `NANOTION_HEADER_HTML` / `NANOTION_FOOTER_HTML` 的值就是**原样输出的 HTML 片段**，适合想要完全掌控页头页脚（自加 logo、社交图标、备案信息、统计脚本等）的场景。填了它就**整块替换**默认结构（含 `title`/`nav`/`footer` 生成的部分）；不填则维持默认。
 
-片段里复用 `site-header`、`brand`、`site-nav`、`site-footer` 这几个类名即可自动继承 Nanotion 的内置样式（含移动端适配）。
+片段里复用 `site-header`、`brand`、`site-nav`、`site-footer` 这几个类名即可自动继承 nanotion 的内置样式（含移动端适配）。
 
 `NANOTION_HEADER_HTML` 示例——整段复制粘贴到 Vercel 环境变量的 Value 框：
 
@@ -118,11 +121,45 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 两点注意：
 
-- **署名固定保留**：页脚末尾的 `Powered by Nanotion`（链接到本仓库）由代码自动追加，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都一样——你的片段里**不要**再包 `<footer>` 标签、也不必手写署名，Nanotion 靠这个署名获得传播。
+- **署名固定保留**：页脚末尾的 `Powered by nanotion`（链接到本仓库）由代码自动追加，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都一样——你的片段里**不要**再包 `<footer>` 标签、也不必手写署名，nanotion 靠这个署名获得传播。
 - **链接用 `<a href>` 而不是 Next.js 的 `<Link>`**——这段 HTML 是原样输出的，站内跳转用普通 `<a>` 即可（浏览器整页跳转，静态站无感）。
 - 放统计脚本（如 `<script>` 标签）同样支持，但请只放**你自己信任的代码**，它会出现在每一个页面上。
 
 也可以塞进 `NANOTION_CONFIG` 整包（值里的双引号需要转义，纯 HTML 片段写法更直观，建议单独建两个变量）。
+
+### 图标定制（`NANOTION_ICON_SVG`）
+
+不用传文件、不用改仓库——把**整段 SVG 源码当纯文本**粘贴进环境变量即可：
+
+1. Vercel → Settings → Environment Variables → 添加 `NANOTION_ICON_SVG`；
+2. Value 框整段粘贴，例如一个圆底小写字母 n：
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="15" fill="#191919"/>
+  <path d="M18 48V30a15.5 15.5 0 0 1 31 0v18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="49" cy="44" r="3.5" fill="#191919" stroke="#fff" stroke-width="2.5"/>
+</svg>
+```
+
+3. Redeploy。这个图标会同时成为**浏览器标签页 favicon** 和**页头品牌图标**（未单独配置 `avatar` 时）。
+
+说明：
+
+- nanotion 内置默认图标就是上面这种几何小写 n（`public/favicon.svg`），不配变量时全站使用它。
+- 值必须是单一 `<svg>` 片段；nanotion 会做安全清洗，含脚本/事件处理器/外部引用的输入会被拒绝并回落到默认图标（构建日志给出提示）。
+- 建议 SVG 带 `viewBox`，浏览器才能正确缩放；方形画布在 favicon 下观感最好。
+- `NANOTION_FAVICON`（图片 URL）与它共存时，`NANOTION_ICON_SVG` 优先。
+
+### 条款与隐私（`NANOTION_TERMS` / `NANOTION_PRIVACY`）
+
+每个站点都可能要挂用户协议和隐私条款。nanotion 的处理符合"定制走 Vercel、默认走 git"的分工：
+
+- **仓库内置默认文本**（中英文站点通用的占位条款，`lib/legal-defaults.js`），fork 之后什么都不填，`/terms` 与 `/privacy` 就已可访问；
+- 在 Vercel 添加 `NANOTION_TERMS` / `NANOTION_PRIVACY`，值就是**条款正文（Markdown）**，整段粘贴即可覆盖默认文本；
+- 页脚署名行自动带上「条款 · 隐私」两个入口，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都有；
+- 支持的 Markdown 语法：`#`～`###` 标题、`-` 列表、段落、`**粗体**`、`` `行内代码` ``、`[文字](链接)`；渲染经过白名单处理，不会执行 HTML。
+- 条款文本是否适用请结合你的实际情况咨询专业人士，内置默认文本仅供参考。
 
 **整包写法（推荐）**：一条 `NANOTION_CONFIG` 装下全部设置，Vercel 控制台里直接粘贴：
 
@@ -155,8 +192,8 @@ Nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 ```
 
 - **自动发现**：根页面下的子页面构建时自动生成路由（标题 slug + 页面 ID 两种地址）。部署后你在 Notion 里新建子页面，**首次被访问时自动上线**，不 push、不重新部署。
-- **正文里的页面链接**：在 Notion 正文中用 `[[页面名]]` mention 或粘贴页面链接，Nanotion 会渲染成站内链接（占位符"‣"不会出现，锚文本自动替换为页面标题）。指向数据库的 mention 显示为提示文字——Nanotion 不渲染数据库视图。
-- **任意层级**：子页面里再嵌子页面也能正常跳转——Nanotion 渲染每个页面时会顺手登记它的下级页面，站内链接不会把你踢回 notion.so。深层页面的标题短地址在冷启动实例上会逐层查找解析（有访问次数预算，不会失控）。
+- **正文里的页面链接**：在 Notion 正文中用 `[[页面名]]` mention 或粘贴页面链接，nanotion 会渲染成站内链接（占位符"‣"不会出现，锚文本自动替换为页面标题）。指向数据库的 mention 显示为提示文字——nanotion 不渲染数据库视图。
+- **任意层级**：子页面里再嵌子页面也能正常跳转——nanotion 渲染每个页面时会顺手登记它的下级页面，站内链接不会把你踢回 notion.so。深层页面的标题短地址在冷启动实例上会逐层查找解析（有访问次数预算，不会失控）。
 - **想要更体面的地址/日期/标签/摘要**：把这页填进 `posts`/`pages` 索引（环境变量），即可用自定义 `slug`，并显示列表卡片与 SEO 信息——元数据全在 Vercel，Notion 依旧只有正文。
 - **结构建议（省块视角）**：Notion 免费版的 1000 块限制按页面独立计——每个子页面都有自己的额度，所以多页面反而**分散**压力。理想形态是"薄首页 + 每篇文章一个子页面"：首页只放目录性文字和子页面链接（几十个 block），内容都长在各自子页面里。
 - 标题重名时后来者自动退回页面 ID 地址；改标题会改变 slug，旧地址仍可用（页面 ID 形态）。
@@ -182,7 +219,7 @@ NANOTION_TITLE=我的站点
 
 - **构建时渲染 + 按需兜底**：用 Next.js `getStaticProps` 把 Notion block 直接渲染成纯 HTML。构建时已知的页面是纯静态；构建后 Notion 里新增的子页面首次访问时按需渲染一次并缓存（`fallback: blocking`），此后不再回源。新文章上线因此不需要重新部署。
 - **零 token 门槛**：走 Notion 公开页通道读取，不需要注册官方 integration、不需要配置密钥。
-- **不支持 Notion 数据库视图**：数据库视图（gallery/table/board）会大量占用 block，与"省块"目标冲突，Nanotion 刻意不渲染它——把内容组织成普通页面和子页面即可。
+- **不支持 Notion 数据库视图**：数据库视图（gallery/table/board）会大量占用 block，与"省块"目标冲突，nanotion 刻意不渲染它——把内容组织成普通页面和子页面即可。
 - **富文本支持**：标题、正文、列表、待办、代码块、引用、折叠、分栏、表格、图片、视频、音频、书签、链接、颜色/加粗/斜体/删除线等常用块。
 
 ## 局限

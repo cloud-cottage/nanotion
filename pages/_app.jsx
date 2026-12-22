@@ -4,13 +4,20 @@ import Link from "next/link";
 
 const REPO_URL = "https://github.com/cloud-cottage/nanotion";
 
-/** 页脚预留署名：默认页脚与自定义 footerHtml 都会自动追加 */
+/**
+ * 页脚预留署名：默认页脚与自定义 footerHtml 都会自动追加
+ * 前面自动带上条款/隐私链接（有页面路由时）。
+ */
 function PoweredBy() {
   return (
     <span className="powered-by">
+      <Link href="/terms">条款</Link>
+      {" · "}
+      <Link href="/privacy">隐私</Link>
+      {" · "}
       Powered by{" "}
       <a href={REPO_URL} target="_blank" rel="noreferrer">
-        Nanotion
+        nanotion
       </a>
     </span>
   );
@@ -23,7 +30,7 @@ function PoweredBy() {
 export default function App({ Component, pageProps }) {
   const site = pageProps.site || {};
   const nav = site.nav || [];
-  const title = pageProps.seoTitle || site.title || "Nanotion";
+  const title = pageProps.seoTitle || site.title || "nanotion";
   const desc = pageProps.seoDesc || site.description || "";
 
   return (
@@ -32,7 +39,7 @@ export default function App({ Component, pageProps }) {
         <title>{title}</title>
         <meta name="description" content={desc} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href={site.favicon || "/favicon.svg"} />
+        <link rel="icon" href={site.iconHref || site.favicon || "/favicon.svg"} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
       </Head>
@@ -42,8 +49,8 @@ export default function App({ Component, pageProps }) {
         ) : (
           <header className="site-header">
             <Link href="/" className="brand">
-              {site.avatar ? <img src={site.avatar} alt="" /> : null}
-              <span>{site.title || "Nanotion"}</span>
+              <img src={site.avatar || site.iconHref || "/favicon.svg"} alt="" />
+              <span>{site.title || "nanotion"}</span>
             </Link>
             {nav.length > 0 && (
               <nav className="site-nav">
