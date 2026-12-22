@@ -5,11 +5,15 @@
   --muted: #6b7280;
   --line: #e5e7eb;
   --accent: #1f6feb;
+  /* 主色衍生令牌：悬停强调色 / 柔和浅底 / 主色上的前景文字 */
+  --accent-hover: #185ec9;
+  --accent-soft: #e8f0fe;
+  --accent-fg: #ffffff;
   --card-hover: #f8fafc;
   --surface: #f8fafc;
   --code-bg: #f3f4f6;
   --mention-line: rgba(55, 53, 47, 0.4);
-  --check-mark: #fff;
+  --check-mark: var(--accent-fg);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
 }
@@ -83,7 +87,7 @@ a {
 }
 
 .site-nav a:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 
 .posts {
@@ -104,8 +108,8 @@ a {
 }
 
 .post-card:hover {
-  border-color: var(--accent);
-  background: var(--card-hover);
+  border-color: var(--accent-hover);
+  background: var(--accent-soft);
 }
 
 .post-card h3 {
@@ -135,7 +139,7 @@ a {
 .post-tag {
   font-size: 12px;
   color: var(--muted);
-  background: var(--card-hover);
+  background: var(--accent-soft);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 1px 8px;
@@ -593,11 +597,14 @@ html[data-theme="dark"] {
   --muted: #9aa3ad;
   --line: #262b33;
   --accent: #7aa7ff;
+  --accent-hover: #a3c2ff;
+  --accent-soft: #16203a;
+  --accent-fg: #0b1220;
   --card-hover: #171b22;
   --surface: #171b22;
   --code-bg: #1e242d;
   --mention-line: rgba(230, 232, 235, 0.35);
-  --check-mark: #fff;
+  --check-mark: var(--accent-fg);
 }
 
 /* 跟随系统：data-theme="system" 时按系统偏好切换 */
@@ -609,11 +616,94 @@ html[data-theme="dark"] {
     --muted: #9aa3ad;
     --line: #262b33;
     --accent: #7aa7ff;
+    --accent-hover: #a3c2ff;
+    --accent-soft: #16203a;
+    --accent-fg: #0b1220;
     --card-hover: #171b22;
     --surface: #171b22;
     --code-bg: #1e242d;
     --mention-line: rgba(230, 232, 235, 0.35);
-    --check-mark: #fff;
+    --check-mark: var(--accent-fg);
+  }
+}
+
+/* ---------- 色系主题覆盖（data-color-scheme）：只改品牌色令牌 ---------- */
+/* 浅色：blue 走 :root 默认值，这里只覆盖其余三个色系 */
+html[data-color-scheme="green"] {
+  --accent: #1a7f4b;
+  --accent-hover: #146b3e;
+  --accent-soft: #e6f4ec;
+}
+
+html[data-color-scheme="purple"] {
+  --accent: #6d3fd1;
+  --accent-hover: #5a2fb8;
+  --accent-soft: #efe9fb;
+}
+
+html[data-color-scheme="orange"] {
+  --accent: #c2570c;
+  --accent-hover: #a84908;
+  --accent-soft: #fdf0e3;
+}
+
+/* 深色组合：两个属性同时命中，特异度高于上面的单属性块与深色基础块 */
+html[data-theme="dark"][data-color-scheme="blue"] {
+  --accent: #7aa7ff;
+  --accent-hover: #a3c2ff;
+  --accent-soft: #16203a;
+  --accent-fg: #0b1220;
+}
+
+html[data-theme="dark"][data-color-scheme="green"] {
+  --accent: #5fd39a;
+  --accent-hover: #8be3b6;
+  --accent-soft: #12261d;
+  --accent-fg: #0b1220;
+}
+
+html[data-theme="dark"][data-color-scheme="purple"] {
+  --accent: #b79bff;
+  --accent-hover: #cdb9ff;
+  --accent-soft: #211a38;
+  --accent-fg: #0b1220;
+}
+
+html[data-theme="dark"][data-color-scheme="orange"] {
+  --accent: #f5a55b;
+  --accent-hover: #ffbe85;
+  --accent-soft: #2f2013;
+  --accent-fg: #0b1220;
+}
+
+/* 跟随系统的深色：与上面深色组合取值一致，必须排在 system 基础块之后 */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"][data-color-scheme="blue"] {
+    --accent: #7aa7ff;
+    --accent-hover: #a3c2ff;
+    --accent-soft: #16203a;
+    --accent-fg: #0b1220;
+  }
+
+  html[data-theme="system"][data-color-scheme="green"] {
+    --accent: #5fd39a;
+    --accent-hover: #8be3b6;
+    --accent-soft: #12261d;
+    --accent-fg: #0b1220;
+  }
+
+  html[data-theme="system"][data-color-scheme="purple"] {
+    --accent: #b79bff;
+    --accent-hover: #cdb9ff;
+    --accent-soft: #211a38;
+    --accent-fg: #0b1220;
+  }
+
+  html[data-theme="system"][data-color-scheme="orange"] {
+    --accent: #f5a55b;
+    --accent-hover: #ffbe85;
+    --accent-soft: #2f2013;
+    --accent-fg: #0b1220;
   }
 }
 
@@ -629,7 +719,7 @@ html[data-theme="dark"] {
 }
 
 .powered-by-link:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 
 /* ---------- 管理员登录模态框 ---------- */
@@ -689,12 +779,16 @@ html[data-theme="dark"] {
 
 .admin-modal-btn {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-fg);
   border: none;
   border-radius: 8px;
   padding: 8px 14px;
   cursor: pointer;
   font: inherit;
+}
+
+.admin-modal-btn:hover {
+  background: var(--accent-hover);
 }
 
 .admin-modal-btn:disabled {

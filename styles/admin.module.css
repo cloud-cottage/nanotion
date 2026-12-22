@@ -38,7 +38,7 @@
 }
 
 .backLink:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 
 /* 分组卡片 */
@@ -128,19 +128,19 @@
 }
 
 .button:hover {
-  background: var(--card-hover);
+  background: var(--accent-soft);
   border-color: var(--accent);
 }
 
 .buttonPrimary {
-  color: var(--bg);
+  color: var(--accent-fg);
   background: var(--accent);
   border-color: var(--accent);
 }
 
 .buttonPrimary:hover {
-  background: var(--card-hover);
-  color: var(--fg);
+  background: var(--accent-hover);
+  color: var(--accent-fg);
 }
 
 .button:disabled,

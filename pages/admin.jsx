@@ -8,9 +8,7 @@ import styles from "../styles/admin.module.css";
 const REQUIRED_ENVS = [
   { name: "NANOTION_ADMIN_EMAIL", note: "后台登录邮箱" },
   { name: "NANOTION_ADMIN_PASSWORD", note: "后台登录密码" },
-  { name: "VERCEL_TOKEN", note: "Vercel 访问令牌，用于写入环境变量并触发部署" },
-  { name: "VERCEL_PROJECT_ID", note: "Vercel 项目 ID" },
-  { name: "VERCEL_TEAM_ID", note: "Vercel 团队 ID（可选，个人项目可不填）" },
+  { name: "VERCEL_TOKEN", note: "Vercel 访问令牌，用于写入环境变量并触发部署；不配则只能登录不能保存" },
 ];
 
 /**
@@ -104,6 +102,11 @@ function ConfigPanel() {
         </li>
         <li className={styles.envItem}>
           改完环境变量需要 Redeploy 才生效。
+        </li>
+        <li className={styles.envItem}>
+          项目 ID 由 Vercel 自动注入的 VERCEL_PROJECT_ID（或项目名）识别，一般无需填写；
+          若项目未开启「自动暴露系统环境变量」或自定义了项目，可手动添加 NANOTION_VERCEL_PROJECT_ID；
+          VERCEL_TEAM_ID 可选，个人项目可不填。
         </li>
       </ul>
     </section>
@@ -375,7 +378,7 @@ function SettingsPanel() {
     <>
       {!vercelConfigured && (
         <p className={styles.warning} role="alert">
-          未配置 VERCEL_TOKEN 或 VERCEL_PROJECT_ID，保存会失败。
+          未配置 VERCEL_TOKEN 或项目标识（VERCEL_PROJECT_ID / 项目名），保存会失败。
         </p>
       )}
       {groups.map((group) => (

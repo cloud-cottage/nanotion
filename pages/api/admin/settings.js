@@ -58,7 +58,7 @@ export default async function handler(req, res) {
       return res.status(503).json({
         ok: false,
         error: "vercel_not_configured",
-        message: "缺少 VERCEL_TOKEN 或 VERCEL_PROJECT_ID 环境变量，无法写入 Vercel 配置",
+        message: "缺少 VERCEL_TOKEN 或项目标识，无法写入 Vercel 配置（项目一般自动识别，本地或未开启系统变量时可手动设 NANOTION_VERCEL_PROJECT_ID）",
       });
     }
 

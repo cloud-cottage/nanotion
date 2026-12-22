@@ -75,7 +75,8 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | `title` | `NANOTION_TITLE` | 站点名称，存在 Vercel，不占 Notion block。 |
 | `description` | `NANOTION_DESCRIPTION` | SEO 描述。 |
 | `language` | `NANOTION_LANGUAGE`（别名 `SITE_LANGUAGE`） | 站点语言，只能是 `zh` 或 `en`，默认 `zh`。影响 html 的 `lang` 属性、页脚「条款 / 隐私」文案、首页抓取失败提示与设置引导页；**Notion 正文内容不会被翻译**。 |
-| `theme` | `NANOTION_THEME`（别名 `SITE_THEME`） | 站点主题，只能是 `light`、`dark` 或 `system`，默认 `light`；`system` 跟随系统深浅色。 |
+| `theme` | `NANOTION_THEME`（别名 `SITE_THEME`） | 日间夜间模式，即站点外观的浅色/深色，只能是 `light`、`dark` 或 `system`，默认 `light`；`system` 跟随系统深浅色。**只控制浅色/深色外观（日间夜间模式）**，不改变品牌色。 |
+| `colorScheme` | `NANOTION_COLOR_SCHEME`（别名 `SITE_COLOR_SCHEME`） | **色系主题**：只能是 `blue`、`green`、`purple`、`orange` 四者之一，默认 `blue`（即原来的蓝色 `#1f6feb`，存量站点不变）。只控制主色（链接/按钮/描边 `--accent`）、悬停强调色 `--accent-hover`、柔和浅底辅助色 `--accent-soft`、主色上的前景文字 `--accent-fg` 这些**品牌色令牌**，不改变背景/文字/边框这些明暗令牌，也不改变浅色/深色外观。生效方式是写到 `html` 元素的 `data-color-scheme` 属性上。**与 `theme` 是两个独立维度、可任意组合**（例如 日间 + 紫系、夜间 + 绿系）。 |
 | `favicon` / `avatar` | `NANOTION_FAVICON` / `NANOTION_AVATAR` | 站点图标与头像的 URL 形式（`favicon` 也可指向外部 URL）。 |
 | `iconSvg` | `NANOTION_ICON_SVG` | **整段 SVG 源码**直接粘贴，替换默认站点图标（favicon 与品牌图标同步生效），见下文「图标定制」。 |
 | `terms` | `NANOTION_TERMS` | 用户协议正文（Markdown），渲染在 `/terms`；不填显示仓库内置默认文本。 |
@@ -226,16 +227,18 @@ NANOTION_TITLE=我的站点
   - `NANOTION_ADMIN_EMAIL`：必须是 QQ 邮箱或 Gmail 的完整形式——QQ 为 5–12 位纯数字加 `@qq.com`，或 `@gmail.com` 的 Gmail 地址；其他邮箱域名不接受。
   - `NANOTION_ADMIN_PASSWORD`：明文，在初始化的环境变量里自填，以后直接改这个变量即可；不提供忘记密码功能。
 - **后台保存的实质动作**：通过 Vercel REST API 把字段写成对应的单字段环境变量（用同一个 Vercel 项目），随后自动触发一次 production 重新部署，约 1–2 分钟后生效（旧部署仍然读旧值）。因此还需要在环境变量里配置：
-  - `VERCEL_TOKEN`：Vercel 账号 Settings → Tokens 创建的访问令牌。
-  - `VERCEL_PROJECT_ID`：项目 Settings 里的 Project ID，支持 `prj_` 开头 ID 或项目名。
+  - `VERCEL_TOKEN`：**必填**，Vercel 账号 Settings → Tokens 创建的访问令牌。
+  - `VERCEL_PROJECT_ID`：**无需填写，自动识别**——Vercel 部署时会自动注入项目 ID（`prj_` 开头）与项目名，任一非空即定位到项目。
+  - `NANOTION_VERCEL_PROJECT_ID`：可选，仅在本地调试、项目未开启「自动暴露系统环境变量」或要指定另一个项目时才手动添加，值可为项目 ID 或项目名（覆盖自动识别）。
   - `VERCEL_TEAM_ID`：可选，团队项目才需要。
-  - 没配 `VERCEL_TOKEN` 或 `VERCEL_PROJECT_ID` 时，后台仍可登录但保存会报错并把原因写在页面上。
-- **后台可改的 15 个字段**：
+  - 没配 `VERCEL_TOKEN` 时，后台仍可登录但保存会报错并把原因写在页面上。
+- **后台可改的 16 个字段**（后台里 `theme` 的显示名为「Theme / 日间夜间模式」，仍是 `light`/`dark`/`system`；新增「Color Scheme / 色系主题」，取值 `blue`/`green`/`purple`/`orange`）：
 
   | 字段 | 环境变量 |
   | --- | --- |
   | `language` | `NANOTION_LANGUAGE` |
   | `theme` | `NANOTION_THEME` |
+  | `colorScheme` | `NANOTION_COLOR_SCHEME` |
   | `title` | `NANOTION_TITLE` |
   | `description` | `NANOTION_DESCRIPTION` |
   | `notionPageId` | `NOTION_PAGE_ID` |
@@ -258,8 +261,9 @@ NANOTION_TITLE=我的站点
   | --- | --- | --- |
   | `NANOTION_ADMIN_EMAIL` | 必填 | 管理员登录邮箱（后台入口登录用） |
   | `NANOTION_ADMIN_PASSWORD` | 必填 | 管理员登录密码（后台入口登录用） |
-  | `VERCEL_TOKEN` | 保存时必填 | 后台写 Vercel 配置的访问令牌；不配则只能登录不能保存 |
-  | `VERCEL_PROJECT_ID` | 保存时必填 | 后台写 Vercel 配置时定位项目；不配则只能登录不能保存 |
+  | `VERCEL_TOKEN` | 必填（保存需要） | 后台写 Vercel 配置的访问令牌；不配则只能登录不能保存 |
+  | `VERCEL_PROJECT_ID` | 无需填写（自动识别） | 定位要写的 Vercel 项目；Vercel 自动注入项目 ID 与名称 |
+  | `NANOTION_VERCEL_PROJECT_ID` | 可选 | 手动指定项目 ID 或项目名（覆盖自动识别，本地调试或未开启系统变量时用） |
   | `VERCEL_TEAM_ID` | 可选 | 团队项目才需要 |
 
 ## 设计取舍

@@ -4,7 +4,7 @@ import { config } from "../lib/config";
 export default class MyDocument extends Document {
   render() {
     return (
-      <Html lang={config.language === "en" ? "en" : "zh-CN"} data-theme={config.theme}>
+      <Html lang={config.language === "en" ? "en" : "zh-CN"} data-theme={config.theme} data-color-scheme={config.colorScheme}>
         <Head />
         <body>
           <Main />
