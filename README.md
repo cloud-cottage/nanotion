@@ -41,6 +41,8 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | 改站点名/图标/导航 | Vercel 控制台改变量 → Redeploy | ❌ | ✅（在网页上点，不 push） |
 | 升级 nanotion 代码 | 从上游拉取更新 | 仅此时 | 自动 |
 
+> 配好[在线管理后台](#在线管理后台管理员登录)后，「改站点名/图标/导航」这一步也可以在 `/admin` 里点保存完成（仍会触发一次重新部署，约 1–2 分钟生效）。
+
 > 可选进阶：在 Vercel **Settings → Git → Deploy Hooks** 生成一个 URL，之后用一个 cron 服务或书签定时 POST 它，即可"改完 Notion 一键全站刷新"，同样不碰 GitHub。
 
 ## 配置详解
@@ -72,6 +74,8 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | `notionPageId` | `NOTION_PAGE_ID` | 站点根页面。支持 32 位 ID、带横线 ID、或整条 `notion.site`/`notion.so` 链接。根页面下的**一级子页面会自动被抓取并生成路由**。 |
 | `title` | `NANOTION_TITLE` | 站点名称，存在 Vercel，不占 Notion block。 |
 | `description` | `NANOTION_DESCRIPTION` | SEO 描述。 |
+| `language` | `NANOTION_LANGUAGE`（别名 `SITE_LANGUAGE`） | 站点语言，只能是 `zh` 或 `en`，默认 `zh`。影响 html 的 `lang` 属性、页脚「条款 / 隐私」文案、首页抓取失败提示与设置引导页；**Notion 正文内容不会被翻译**。 |
+| `theme` | `NANOTION_THEME`（别名 `SITE_THEME`） | 站点主题，只能是 `light`、`dark` 或 `system`，默认 `light`；`system` 跟随系统深浅色。 |
 | `favicon` / `avatar` | `NANOTION_FAVICON` / `NANOTION_AVATAR` | 站点图标与头像的 URL 形式（`favicon` 也可指向外部 URL）。 |
 | `iconSvg` | `NANOTION_ICON_SVG` | **整段 SVG 源码**直接粘贴，替换默认站点图标（favicon 与品牌图标同步生效），见下文「图标定制」。 |
 | `terms` | `NANOTION_TERMS` | 用户协议正文（Markdown），渲染在 `/terms`；不填显示仓库内置默认文本。 |
@@ -121,7 +125,7 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 两点注意：
 
-- **署名固定保留**：页脚末尾的 `Powered by nanotion`（链接到本仓库）由代码自动追加，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都一样——你的片段里**不要**再包 `<footer>` 标签、也不必手写署名，nanotion 靠这个署名获得传播。
+- **署名固定保留**：页脚末尾的 `Powered by nanotion` 由代码自动追加，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都一样——你的片段里**不要**再包 `<footer>` 标签、也不必手写署名，nanotion 靠这个署名获得传播。其中 `nanotion` **不再是外链，而是一个按钮**：点击弹出管理员登录模态框（弹窗底部显示 nanotion 版本号，取自 package.json 的 `version`、仓库链接 github.com/cloud-cottage/nanotion 与 MIT License），登录后进入 `/admin`，见[在线管理后台](#在线管理后台管理员登录)。
 - **链接用 `<a href>` 而不是 Next.js 的 `<Link>`**——这段 HTML 是原样输出的，站内跳转用普通 `<a>` 即可（浏览器整页跳转，静态站无感）。
 - 放统计脚本（如 `<script>` 标签）同样支持，但请只放**你自己信任的代码**，它会出现在每一个页面上。
 
@@ -214,6 +218,49 @@ NOTION_PAGE_ID=你的notion链接 npm run dev   # http://localhost:3000
 NOTION_PAGE_ID=https://你的名字.notion.site/xxx-43d3d38642c980ff858bcf172d319a89
 NANOTION_TITLE=我的站点
 ```
+
+### 在线管理后台（管理员登录）
+
+- **入口**：任意页面页脚点 `Powered by nanotion` → 弹出管理员登录模态框 → 用管理员邮箱与密码登录后进入 `/admin` 后台；后台页面可看当前设置、按分组修改、保存、退出登录。
+- **管理员账号**（环境变量配置）：
+  - `NANOTION_ADMIN_EMAIL`：必须是 QQ 邮箱或 Gmail 的完整形式——QQ 为 5–12 位纯数字加 `@qq.com`，或 `@gmail.com` 的 Gmail 地址；其他邮箱域名不接受。
+  - `NANOTION_ADMIN_PASSWORD`：明文，在初始化的环境变量里自填，以后直接改这个变量即可；不提供忘记密码功能。
+- **后台保存的实质动作**：通过 Vercel REST API 把字段写成对应的单字段环境变量（用同一个 Vercel 项目），随后自动触发一次 production 重新部署，约 1–2 分钟后生效（旧部署仍然读旧值）。因此还需要在环境变量里配置：
+  - `VERCEL_TOKEN`：Vercel 账号 Settings → Tokens 创建的访问令牌。
+  - `VERCEL_PROJECT_ID`：项目 Settings 里的 Project ID，支持 `prj_` 开头 ID 或项目名。
+  - `VERCEL_TEAM_ID`：可选，团队项目才需要。
+  - 没配 `VERCEL_TOKEN` 或 `VERCEL_PROJECT_ID` 时，后台仍可登录但保存会报错并把原因写在页面上。
+- **后台可改的 15 个字段**：
+
+  | 字段 | 环境变量 |
+  | --- | --- |
+  | `language` | `NANOTION_LANGUAGE` |
+  | `theme` | `NANOTION_THEME` |
+  | `title` | `NANOTION_TITLE` |
+  | `description` | `NANOTION_DESCRIPTION` |
+  | `notionPageId` | `NOTION_PAGE_ID` |
+  | `avatar` | `NANOTION_AVATAR` |
+  | `favicon` | `NANOTION_FAVICON` |
+  | `iconSvg` | `NANOTION_ICON_SVG` |
+  | `revalidate` | `NANOTION_REVALIDATE` |
+  | `nav` | `NANOTION_NAV` |
+  | `footer` | `NANOTION_FOOTER` |
+  | `headerHtml` | `NANOTION_HEADER_HTML` |
+  | `footerHtml` | `NANOTION_FOOTER_HTML` |
+  | `terms` | `NANOTION_TERMS` |
+  | `privacy` | `NANOTION_PRIVACY` |
+
+  注：`nav` 与 `footer` 在后台里填 JSON；字段写成单字段环境变量后会覆盖 `NANOTION_CONFIG` 大 JSON 里的同名字段（配置源码里单字段变量优先于大 JSON）。
+- **安全与限制**：登录态是 8 小时有效的 HttpOnly 签名 cookie；在 Vercel 改密码后旧登录态自动失效；登录失败限流为每个 IP（实例内）10 分钟内 5 次，超了回 429；邮箱格式与密码不符统一回「邮箱或密码不正确」，不区分是哪一个错；不提供忘记密码；后台页面与 API 响应均不缓存。
+- **快速配置表**：
+
+  | 环境变量名 | 是否必填 | 作用 |
+  | --- | --- | --- |
+  | `NANOTION_ADMIN_EMAIL` | 必填 | 管理员登录邮箱（后台入口登录用） |
+  | `NANOTION_ADMIN_PASSWORD` | 必填 | 管理员登录密码（后台入口登录用） |
+  | `VERCEL_TOKEN` | 保存时必填 | 后台写 Vercel 配置的访问令牌；不配则只能登录不能保存 |
+  | `VERCEL_PROJECT_ID` | 保存时必填 | 后台写 Vercel 配置时定位项目；不配则只能登录不能保存 |
+  | `VERCEL_TEAM_ID` | 可选 | 团队项目才需要 |
 
 ## 设计取舍
 

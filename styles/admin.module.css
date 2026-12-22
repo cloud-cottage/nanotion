@@ -1,0 +1,251 @@
+/* /admin 管理后台样式：颜色一律走全局令牌，保证深色主题可读 */
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+}
+
+/* 页头：一行 space-between */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.backLink {
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--accent);
+}
+
+/* 分组卡片 */
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 18px;
+  background: var(--surface);
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+/* 字段：label 行与控件行纵向排列（卡内单列，窄屏同样成立） */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--muted);
+}
+
+.textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* json 多行框：等宽字体 + 更高 */
+.jsonArea {
+  font-family: var(--mono);
+  min-height: 140px;
+}
+
+.select {
+  appearance: auto;
+  cursor: pointer;
+}
+
+/* 按钮 */
+.button,
+.buttonPrimary {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.button {
+  color: var(--fg);
+  background: var(--bg);
+}
+
+.button:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+}
+
+.buttonPrimary {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.buttonPrimary:hover {
+  background: var(--card-hover);
+  color: var(--fg);
+}
+
+.button:disabled,
+.buttonPrimary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+/* 提示与状态 */
+.hint {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.loading {
+  margin: 24px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.error {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #d93025;
+}
+
+.notice {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.preview {
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.warning {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--fg);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-left: 3px solid #d93025;
+  border-radius: 10px;
+}
+
+/* 配置说明面板 */
+.envList {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+.envItem {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--fg);
+}
+
+.envName {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-right: 8px;
+}
+
+/* 窄屏：收紧留白，保持卡内单列 */
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card {
+    padding: 14px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+}

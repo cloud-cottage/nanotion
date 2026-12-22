@@ -1,24 +1,27 @@
-import "../styles/globals.css";
 import Head from "next/head";
 import Link from "next/link";
-
-const REPO_URL = "https://github.com/cloud-cottage/nanotion";
+import "../styles/globals.css";
+import { useState } from "react";
+import { uiStrings } from "../lib/i18n";
+import AdminLoginModal from "../components/AdminLoginModal";
 
 /**
  * 页脚预留署名：默认页脚与自定义 footerHtml 都会自动追加
- * 前面自动带上条款/隐私链接（有页面路由时）。
+ * 前面自动带上条款/隐私链接（有页面路由时），末尾的 nanotion
+ * 是打开管理员登录模态框的入口按钮。
  */
-function PoweredBy() {
+function PoweredBy({ lang, onOpenAdmin }) {
+  const t = uiStrings(lang);
   return (
     <span className="powered-by">
-      <Link href="/terms">条款</Link>
+      <Link href="/terms">{t.terms}</Link>
       {" · "}
-      <Link href="/privacy">隐私</Link>
+      <Link href="/privacy">{t.privacy}</Link>
       {" · "}
       Powered by{" "}
-      <a href={REPO_URL} target="_blank" rel="noreferrer">
+      <button type="button" className="powered-by-link" onClick={onOpenAdmin}>
         nanotion
-      </a>
+      </button>
     </span>
   );
 }
@@ -32,6 +35,8 @@ export default function App({ Component, pageProps }) {
   const nav = site.nav || [];
   const title = pageProps.seoTitle || site.title || "nanotion";
   const desc = pageProps.seoDesc || site.description || "";
+  const lang = site.language === "en" ? "en" : "zh";
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
 
   return (
     <>
@@ -73,7 +78,7 @@ export default function App({ Component, pageProps }) {
         {site.footerHtml ? (
           <footer className="site-footer site-footer-custom">
             <span dangerouslySetInnerHTML={{ __html: site.footerHtml }} />
-            <PoweredBy />
+            <PoweredBy lang={lang} onOpenAdmin={() => setAdminModalOpen(true)} />
           </footer>
         ) : (
           <footer className="site-footer">
@@ -93,10 +98,15 @@ export default function App({ Component, pageProps }) {
                 </>
               )}
             </span>
-            <PoweredBy />
+            <PoweredBy lang={lang} onOpenAdmin={() => setAdminModalOpen(true)} />
           </footer>
         )}
       </div>
+      <AdminLoginModal
+        open={adminModalOpen}
+        onClose={() => setAdminModalOpen(false)}
+        lang={lang}
+      />
     </>
   );
 }

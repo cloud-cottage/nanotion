@@ -1,10 +1,15 @@
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --fg: #1a1a1a;
   --muted: #6b7280;
   --line: #e5e7eb;
   --accent: #1f6feb;
   --card-hover: #f8fafc;
+  --surface: #f8fafc;
+  --code-bg: #f3f4f6;
+  --mention-line: rgba(55, 53, 47, 0.4);
+  --check-mark: #fff;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
 }
@@ -149,7 +154,7 @@ a {
 }
 
 .setup code {
-  background: #f3f4f6;
+  background: var(--code-bg);
   color: var(--fg);
   padding: 2px 6px;
   border-radius: 4px;
@@ -296,7 +301,7 @@ a {
 }
 
 .nb :not(pre) > code {
-  background: #f3f4f6;
+  background: var(--code-bg);
   padding: 2px 5px;
   border-radius: 4px;
   font-size: 0.88em;
@@ -380,7 +385,7 @@ a {
   width: 4px;
   height: 8px;
   margin: 1px auto 0;
-  border: solid #fff;
+  border: solid var(--check-mark);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
@@ -406,7 +411,7 @@ a {
   margin: 14px 0;
   padding: 12px 14px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 
@@ -447,7 +452,7 @@ a {
 }
 
 .nb-table th {
-  background: #f8fafc;
+  background: var(--surface);
   font-weight: 600;
 }
 
@@ -462,7 +467,7 @@ a {
 }
 
 .nb-bookmark:hover {
-  background: #f8fafc;
+  background: var(--surface);
 }
 
 .nb-bookmark img {
@@ -503,7 +508,7 @@ a {
 
 /* 正文里的页面/数据库 mention（Notion 的 [[ 链接） */
 .nb-mention {
-  border-bottom: 1px solid rgba(55, 53, 47, 0.4);
+  border-bottom: 1px solid var(--mention-line);
   text-decoration: none;
 }
 .nb-mention-na {
@@ -527,7 +532,7 @@ a {
   padding: 12px 14px;
   border-left: 3px solid var(--accent);
   border-radius: 6px;
-  background: #f8fafc;
+  background: var(--surface);
   color: var(--muted);
   font-size: 14.5px;
 }
@@ -578,4 +583,161 @@ a {
   .nb-columns {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- 深色主题令牌（data-theme="dark"） ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --fg: #e6e8eb;
+  --muted: #9aa3ad;
+  --line: #262b33;
+  --accent: #7aa7ff;
+  --card-hover: #171b22;
+  --surface: #171b22;
+  --code-bg: #1e242d;
+  --mention-line: rgba(230, 232, 235, 0.35);
+  --check-mark: #fff;
+}
+
+/* 跟随系统：data-theme="system" 时按系统偏好切换 */
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --fg: #e6e8eb;
+    --muted: #9aa3ad;
+    --line: #262b33;
+    --accent: #7aa7ff;
+    --card-hover: #171b22;
+    --surface: #171b22;
+    --code-bg: #1e242d;
+    --mention-line: rgba(230, 232, 235, 0.35);
+    --check-mark: #fff;
+  }
+}
+
+/* 页脚署名里的管理员登录入口按钮（外观与页脚链接一致，仅可点击） */
+.powered-by-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.powered-by-link:hover {
+  color: var(--accent);
+}
+
+/* ---------- 管理员登录模态框 ---------- */
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.admin-modal {
+  position: relative;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  width: min(400px, 100%);
+  padding: 20px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.admin-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.admin-modal h3 {
+  margin-top: 0;
+}
+
+.admin-modal form {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-modal-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.admin-modal-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.admin-modal-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-modal-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.admin-modal-error {
+  color: #d93025;
+  font-size: 13px;
+  margin: 0;
+}
+
+.admin-modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 弹窗底部仓库信息区：版本号、仓库链接、许可证 */
+.admin-modal-about {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-modal-about a {
+  color: inherit;
+}
+
+.admin-modal-about a:hover {
+  text-decoration: underline;
 }

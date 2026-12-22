@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { uiStrings } from "../lib/i18n";
 
 /**
  * 首页。
@@ -38,17 +39,17 @@ export async function getStaticProps() {
   };
 }
 
-export default function Home({ unconfigured, fetchError, rootHtml, posts = [], showList }) {
-  if (unconfigured) return <SetupGuide />;
+export default function Home({ unconfigured, fetchError, rootHtml, posts = [], showList, site }) {
+  // 语言取自 siteView 的 site.language，缺省按中文处理
+  const lang = (site && site.language) || "zh";
+  const t = uiStrings(lang);
+
+  if (unconfigured) return <SetupGuide lang={lang} />;
   if (fetchError) {
     return (
       <div className="setup">
-        <h2>无法读取 Notion 页面</h2>
-        <p>
-          请确认你的 Notion 页面已通过 <strong>Share → 开放到网络（Share to web）</strong> 公开，
-          并检查 Vercel 环境变量 <code>NOTION_PAGE_ID</code> 里的链接：
-          整条分享链接、带横线 ID、裸 32 位 ID 均可，关键是末尾要有那串 32 位页面 ID。
-        </p>
+        <h2>{t.errorTitle}</h2>
+        <p>{t.errorBody}</p>
       </div>
     );
   }
@@ -85,46 +86,26 @@ function PostCard({ post }) {
   );
 }
 
-function SetupGuide() {
+function SetupGuide({ lang }) {
+  const t = uiStrings(lang);
   return (
     <div className="setup">
-      <h2>👋 欢迎来到 nanotion</h2>
-      <p>这是一份未配置的示例站点。三步即可拥有你自己的 Notion 极简站：</p>
+      <h2>{t.setupTitle}</h2>
+      <p>{t.setupLead}</p>
       <ol>
+        <li>{t.setupStep1}</li>
         <li>
-          在 Notion 里新建一个页面（或直接用你现有的笔记首页），右上角{" "}
-          <strong>Share → 开放到网络（Share to web）</strong>，再点 <strong>Copy link（复制链接）</strong>。
-        </li>
-        <li>
-          在 Vercel 项目的 <strong>Settings → Environment Variables</strong> 里加一条{" "}
-          <code>NOTION_PAGE_ID</code>，值就是上一步复制的链接（站点名称、文章索引等整份设置也可以塞进一条{" "}
-          <code>NANOTION_CONFIG</code>），然后 Redeploy。
+          {t.setupStep2}
           <ul>
-            <li>
-              <code>NOTION_PAGE_ID</code> 支持四种写法，任选其一：整条分享链接{" "}
-              <code>https://你的名字.notion.site/页面标题-6b7b70b4…15b01</code>、{" "}
-              <code>app.notion.com</code> / <code>notion.so</code> 链接、带横线 ID{" "}
-              <code>6b7b70b4-90a5-4755-911a-b872b1215b01</code>、或裸 32 位 ID{" "}
-              <code>6b7b70b490a54755911ab872b1215b01</code>。
-            </li>
-            <li>
-              起作用的是链接末尾那段 <strong>32 位十六进制字符串</strong>；标题前缀改了也不影响，直接粘贴整条链接最稳妥。
-            </li>
-            <li>
-              没找到链接？任意 Notion 页面浏览器地址栏末尾的那串 ID 也可以用——但{" "}
-              <strong>Share to web 必须开启</strong>，否则抓不到内容。
-            </li>
+            {t.setupStep2Bullets.map((b, i) => (
+              <li key={i}>{b}</li>
+            ))}
           </ul>
         </li>
-        <li>此后改内容只在 Notion 里改——新文章首次被访问时会自动上线，不用碰 GitHub。</li>
+        <li>{t.setupStep3}</li>
       </ol>
-      <p>
-        nanotion 专为免费版 Notion 设计：<strong>正文放 Notion，站点设置放 Vercel 环境变量，
-        GitHub 只存代码</strong>——Notion 的 1000 块额度、仓库的 push、平台的部署各省到最少。
-      </p>
-      <p>本地开发预览同样只用环境变量，配置不进任何文件：
-      <code>NOTION_PAGE_ID=你的链接 npm run dev</code>（也可写进 <code>.env.local</code>，
-      该文件已被 gitignore）。</p>
+      <p>{t.setupOutro}</p>
+      <p>{t.setupLocal}</p>
     </div>
   );
 }

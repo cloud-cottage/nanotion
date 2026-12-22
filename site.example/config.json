@@ -5,6 +5,13 @@
 
   "title": "My nanotion",
   "description": "一个由 Notion 驱动的极简个人站",
+
+  "_language": "站点语言：只能是 zh 或 en，默认 zh（环境变量 NANOTION_LANGUAGE，别名 SITE_LANGUAGE）。影响 html 的 lang 属性、页脚「条款 / 隐私」文案、首页抓取失败提示与设置引导页；Notion 正文内容不会被翻译。",
+  "language": "zh",
+
+  "_theme": "站点主题：只能是 light、dark 或 system，默认 light（环境变量 NANOTION_THEME，别名 SITE_THEME）。system 跟随系统深浅色。",
+  "theme": "light",
+
   "favicon": "/favicon.svg",
   "_iconSvg": "可选：整段 <svg>…</svg> 源码粘进 NANOTION_ICON_SVG，即替换默认站点图标（favicon + 品牌图标）。含脚本等不安全内容会被拒绝并回落默认图标。",
   "iconSvg": "",
