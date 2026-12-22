@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { uiStrings } from "../lib/i18n";
 
 /**
  * 动态路由 /:slug，覆盖四类页面：
@@ -105,7 +106,8 @@ export async function getStaticProps({ params }) {
   };
 }
 
-export default function Doc({ html, docTitle, date, tags = [], summary }) {
+export default function Doc({ html, docTitle, date, tags = [], summary, site }) {
+  const t = uiStrings(site?.language || "zh");
   return (
     <article className="nb doc">
       <header className="doc-header">
@@ -124,7 +126,7 @@ export default function Doc({ html, docTitle, date, tags = [], summary }) {
       </header>
       <div dangerouslySetInnerHTML={{ __html: html || "<div></div>" }} />
       <footer className="doc-footer">
-        <Link href="/">← 返回首页</Link>
+        <Link href="/">{t.backHome}</Link>
       </footer>
     </article>
   );

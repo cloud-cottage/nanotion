@@ -35,7 +35,7 @@ export default function App({ Component, pageProps }) {
   const nav = site.nav || [];
   const title = pageProps.seoTitle || site.title || "nanotion";
   const desc = pageProps.seoDesc || site.description || "";
-  const lang = site.language === "en" ? "en" : "zh";
+  const lang = site.language || "zh";
   const [adminModalOpen, setAdminModalOpen] = useState(false);
 
   return (
@@ -44,7 +44,7 @@ export default function App({ Component, pageProps }) {
         <title>{title}</title>
         <meta name="description" content={desc} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href={site.iconHref || site.favicon || "/favicon.svg"} />
+        <link rel="icon" href={site.faviconHref || "/favicon.svg"} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
       </Head>
@@ -54,7 +54,7 @@ export default function App({ Component, pageProps }) {
         ) : (
           <header className="site-header">
             <Link href="/" className="brand">
-              <img src={site.avatar || site.iconHref || "/favicon.svg"} alt="" />
+              <img src={site.logoHref || site.faviconHref || "/favicon.svg"} alt="" />
               <span>{site.title || "nanotion"}</span>
             </Link>
             {nav.length > 0 && (

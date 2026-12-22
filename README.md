@@ -74,13 +74,13 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | `notionPageId` | `NOTION_PAGE_ID` | 站点根页面。支持 32 位 ID、带横线 ID、或整条 `notion.site`/`notion.so` 链接。根页面下的**一级子页面会自动被抓取并生成路由**。 |
 | `title` | `NANOTION_TITLE` | 站点名称，存在 Vercel，不占 Notion block。 |
 | `description` | `NANOTION_DESCRIPTION` | SEO 描述。 |
-| `language` | `NANOTION_LANGUAGE`（别名 `SITE_LANGUAGE`） | 站点语言，只能是 `zh` 或 `en`，默认 `zh`。影响 html 的 `lang` 属性、页脚「条款 / 隐私」文案、首页抓取失败提示与设置引导页；**Notion 正文内容不会被翻译**。 |
+| `language` | `NANOTION_LANGUAGE`（别名 `SITE_LANGUAGE`） | 站点语言，只能是 `zh` / `en` / `fr` / `de`，默认 `zh`。影响范围：html 的 `lang` 属性（`zh-CN` / `en` / `fr` / `de`）、页脚条款与隐私链接文字、`/terms` 与 `/privacy` 页面标题与默认正文（未配置 `NANOTION_TERMS` / `NANOTION_PRIVACY` 时按语言取默认文本）、子页面「返回首页」文案、首页抓取失败提示与未配置引导页、管理员登录模态框；**Notion 正文内容不会被翻译**。 |
 | `theme` | `NANOTION_THEME`（别名 `SITE_THEME`） | 日间夜间模式，即站点外观的浅色/深色，只能是 `light`、`dark` 或 `system`，默认 `light`；`system` 跟随系统深浅色。**只控制浅色/深色外观（日间夜间模式）**，不改变品牌色。 |
 | `colorScheme` | `NANOTION_COLOR_SCHEME`（别名 `SITE_COLOR_SCHEME`） | **色系主题**：只能是 `blue`、`green`、`purple`、`orange` 四者之一，默认 `blue`（即原来的蓝色 `#1f6feb`，存量站点不变）。只控制主色（链接/按钮/描边 `--accent`）、悬停强调色 `--accent-hover`、柔和浅底辅助色 `--accent-soft`、主色上的前景文字 `--accent-fg` 这些**品牌色令牌**，不改变背景/文字/边框这些明暗令牌，也不改变浅色/深色外观。生效方式是写到 `html` 元素的 `data-color-scheme` 属性上。**与 `theme` 是两个独立维度、可任意组合**（例如 日间 + 紫系、夜间 + 绿系）。 |
-| `favicon` / `avatar` | `NANOTION_FAVICON` / `NANOTION_AVATAR` | 站点图标与头像的 URL 形式（`favicon` 也可指向外部 URL）。 |
-| `iconSvg` | `NANOTION_ICON_SVG` | **整段 SVG 源码**直接粘贴，替换默认站点图标（favicon 与品牌图标同步生效），见下文「图标定制」。 |
-| `terms` | `NANOTION_TERMS` | 用户协议正文（Markdown），渲染在 `/terms`；不填显示仓库内置默认文本。 |
-| `privacy` | `NANOTION_PRIVACY` | 隐私条款正文（Markdown），渲染在 `/privacy`；不填显示仓库内置默认文本。 |
+| `faviconSvg` | `NANOTION_FAVICON_SVG`（别名 `SITE_FAVICON_SVG`） | **整段 SVG 源码**，浏览器标签页图标（favicon），见下文「图标定制」。 |
+| `logoSvg` | `NANOTION_LOGO_SVG`（别名 `SITE_LOGO_SVG`） | **整段 SVG 源码**，页头品牌图标，见下文「图标定制」。 |
+| `terms` | `NANOTION_TERMS` | 用户协议正文（Markdown），渲染在 `/terms`；不填显示按 `language` 取的内置默认文本。 |
+| `privacy` | `NANOTION_PRIVACY` | 隐私条款正文（Markdown），渲染在 `/privacy`；不填显示按 `language` 取的内置默认文本。 |
 | `revalidate` | `NANOTION_REVALIDATE` | ISR 再验证秒数。改完 Notion 内容，最迟在此间隔后生效。 |
 | `maxCrawlPages` | `NANOTION_MAX_CRAWL_PAGES` | 自动发现子页面的数量上限。 |
 | `posts[]` | `NANOTION_POSTS`（JSON 数组） | 文章索引，用来给文章配自定义短地址、日期、标签、摘要、封面文案。每篇文章在 Notion 里仍只需**一个纯正文页面**。`draft: true` 可临时隐藏。 |
@@ -132,11 +132,14 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 
 也可以塞进 `NANOTION_CONFIG` 整包（值里的双引号需要转义，纯 HTML 片段写法更直观，建议单独建两个变量）。
 
-### 图标定制（`NANOTION_ICON_SVG`）
+### 图标定制（`NANOTION_FAVICON_SVG` / `NANOTION_LOGO_SVG`）
 
-不用传文件、不用改仓库——把**整段 SVG 源码当纯文本**粘贴进环境变量即可：
+不用传文件、不用改仓库——把**整段 SVG 源码当纯文本**粘贴进环境变量即可。两个字段各管一处：
 
-1. Vercel → Settings → Environment Variables → 添加 `NANOTION_ICON_SVG`；
+- `NANOTION_FAVICON_SVG`（别名 `SITE_FAVICON_SVG`，字段 `faviconSvg`）：**浏览器标签页图标**；
+- `NANOTION_LOGO_SVG`（别名 `SITE_LOGO_SVG`，字段 `logoSvg`）：**页头品牌图标**。
+
+1. Vercel → Settings → Environment Variables → 添加 `NANOTION_FAVICON_SVG` 和/或 `NANOTION_LOGO_SVG`；
 2. Value 框整段粘贴，例如一个圆底小写字母 n：
 
 ```svg
@@ -147,20 +150,22 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 </svg>
 ```
 
-3. Redeploy。这个图标会同时成为**浏览器标签页 favicon** 和**页头品牌图标**（未单独配置 `avatar` 时）。
+3. Redeploy。`faviconSvg` 成为**浏览器标签页图标**，`logoSvg` 成为**页头品牌图标**。
 
 说明：
 
+- **回退顺序**：favicon 依次取 `faviconSvg` → 旧 `NANOTION_ICON_SVG` → 旧 `NANOTION_FAVICON` URL → 内置 `/favicon.svg`；logo 依次取 `logoSvg` → 旧 `NANOTION_ICON_SVG` → 旧 `NANOTION_AVATAR` URL → 跟随 favicon。只配一个字段时另一处自动回落。
+- 旧变量 `NANOTION_ICON_SVG`、`NANOTION_FAVICON`、`NANOTION_AVATAR` 仍被**向后兼容读取**（存量站点不受影响），但已**不再展示于管理后台**，新配置请用上面两个 SVG 字段。
 - nanotion 内置默认图标就是上面这种几何小写 n（`public/favicon.svg`），不配变量时全站使用它。
 - 值必须是单一 `<svg>` 片段；nanotion 会做安全清洗，含脚本/事件处理器/外部引用的输入会被拒绝并回落到默认图标（构建日志给出提示）。
+- 必须是**完整的单根 `<svg …>…</svg>`**——要有根开始标签和 `</svg>` 闭合；只贴 `<path>` / `<rect>` 这类子元素片段会被安全校验拒绝，回落到默认图标。
 - 建议 SVG 带 `viewBox`，浏览器才能正确缩放；方形画布在 favicon 下观感最好。
-- `NANOTION_FAVICON`（图片 URL）与它共存时，`NANOTION_ICON_SVG` 优先。
 
 ### 条款与隐私（`NANOTION_TERMS` / `NANOTION_PRIVACY`）
 
 每个站点都可能要挂用户协议和隐私条款。nanotion 的处理符合"定制走 Vercel、默认走 git"的分工：
 
-- **仓库内置默认文本**（中英文站点通用的占位条款，`lib/legal-defaults.js`），fork 之后什么都不填，`/terms` 与 `/privacy` 就已可访问；
+- **仓库内置默认文本**（按 `language` 取的占位条款，`lib/legal-defaults.js`，支持 zh / en / fr / de），fork 之后什么都不填，`/terms` 与 `/privacy` 就已可访问；
 - 在 Vercel 添加 `NANOTION_TERMS` / `NANOTION_PRIVACY`，值就是**条款正文（Markdown）**，整段粘贴即可覆盖默认文本；
 - 页脚署名行自动带上「条款 · 隐私」两个入口，默认页脚和自定义 `NANOTION_FOOTER_HTML` 都有；
 - 支持的 Markdown 语法：`#`～`###` 标题、`-` 列表、段落、`**粗体**`、`` `行内代码` ``、`[文字](链接)`；渲染经过白名单处理，不会执行 HTML。
@@ -232,7 +237,7 @@ NANOTION_TITLE=我的站点
   - `NANOTION_VERCEL_PROJECT_ID`：可选，仅在本地调试、项目未开启「自动暴露系统环境变量」或要指定另一个项目时才手动添加，值可为项目 ID 或项目名（覆盖自动识别）。
   - `VERCEL_TEAM_ID`：可选，团队项目才需要。
   - 没配 `VERCEL_TOKEN` 时，后台仍可登录但保存会报错并把原因写在页面上。
-- **后台可改的 16 个字段**（后台里 `theme` 的显示名为「Theme / 日间夜间模式」，仍是 `light`/`dark`/`system`；新增「Color Scheme / 色系主题」，取值 `blue`/`green`/`purple`/`orange`）：
+- **后台可改的 15 个字段**（后台里 `theme` 的显示名为「Theme / 日间夜间模式」，仍是 `light`/`dark`/`system`；新增「Color Scheme / 色系主题」，取值 `blue`/`green`/`purple`/`orange`）：
 
   | 字段 | 环境变量 |
   | --- | --- |
@@ -242,9 +247,8 @@ NANOTION_TITLE=我的站点
   | `title` | `NANOTION_TITLE` |
   | `description` | `NANOTION_DESCRIPTION` |
   | `notionPageId` | `NOTION_PAGE_ID` |
-  | `avatar` | `NANOTION_AVATAR` |
-  | `favicon` | `NANOTION_FAVICON` |
-  | `iconSvg` | `NANOTION_ICON_SVG` |
+  | `faviconSvg` | `NANOTION_FAVICON_SVG` |
+  | `logoSvg` | `NANOTION_LOGO_SVG` |
   | `revalidate` | `NANOTION_REVALIDATE` |
   | `nav` | `NANOTION_NAV` |
   | `footer` | `NANOTION_FOOTER` |

@@ -43,6 +43,42 @@ const STRINGS = {
     emailLabel: "Email",
     passwordLabel: "Password",
   },
+  fr: {
+    title: "Connexion administrateur",
+    emailPlaceholder: "QQ Mail ou Gmail",
+    passwordPlaceholder: "Mot de passe",
+    submit: "Se connecter",
+    authedTip: "Connecté en tant qu'administrateur",
+    enterAdmin: "Ouvrir le panneau d'administration",
+    logout: "Se déconnecter",
+    unconfigured:
+      "Administrateur non configuré : définissez NANOTION_ADMIN_EMAIL et NANOTION_ADMIN_PASSWORD dans les variables d'environnement Vercel, puis redéployez.",
+    badCredentials: "E-mail ou mot de passe incorrect",
+    rateLimited: "Trop de tentatives, veuillez réessayer plus tard",
+    networkError: "Erreur réseau, veuillez réessayer",
+    loading: "Chargement…",
+    close: "Fermer",
+    emailLabel: "E-mail",
+    passwordLabel: "Mot de passe",
+  },
+  de: {
+    title: "Administrator-Anmeldung",
+    emailPlaceholder: "QQ Mail oder Gmail",
+    passwordPlaceholder: "Passwort",
+    submit: "Anmelden",
+    authedTip: "Als Administrator angemeldet",
+    enterAdmin: "Admin-Bereich öffnen",
+    logout: "Abmelden",
+    unconfigured:
+      "Administrator nicht konfiguriert: Legen Sie NANOTION_ADMIN_EMAIL und NANOTION_ADMIN_PASSWORD in den Vercel-Umgebungsvariablen fest und deployen Sie erneut.",
+    badCredentials: "E-Mail oder Passwort falsch",
+    rateLimited: "Zu viele Versuche, bitte später erneut versuchen",
+    networkError: "Netzwerkfehler, bitte erneut versuchen",
+    loading: "Wird geladen…",
+    close: "Schließen",
+    emailLabel: "E-Mail",
+    passwordLabel: "Passwort",
+  },
 };
 
 /** 按状态码回退的错误文案（回包没有 message 时用） */
@@ -63,7 +99,7 @@ async function readJson(res) {
 }
 
 export default function AdminLoginModal({ open, onClose, lang }) {
-  const t = STRINGS[lang === "en" ? "en" : "zh"];
+  const t = STRINGS[lang] || STRINGS.zh;
   const [status, setStatus] = useState("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
