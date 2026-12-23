@@ -2,33 +2,27 @@ import Link from "next/link";
 import { uiStrings } from "../lib/i18n";
 
 /**
- * 动态路由 /:slug，覆盖四类页面：
- *  1. 配置（Vercel 环境变量）声明的 posts（文章）
- *  2. 配置声明的 pages（独立页）
- *  3. Notion 根页面自动发现的一级子页面（标题 slug 与页面 ID 两种形态）
- *  4. 更深层级的子页面——不走预生成，由 fallback blocking 按需解析渲染，
+ * 动态路由 /:slug，覆盖两类页面：
+ *  1. Notion 根页面自动发现的一级子页面（标题 slug 与页面 ID 两种形态，构建时预生成）
+ *  2. 更深层级的子页面——不走预生成，由 fallback blocking 按需解析渲染：
+ *     discovered 登记过的路由 > 路由名本身是 32 位页面 ID >
  *     标题短地址冷启动时由 findPageBySlug 逐层查找兜底
+ *
+ * 旧的 config.posts / config.pages 配置路由已移除。
  */
 export async function getStaticPaths() {
   const { config } = await import("../lib/config");
-  const { slugifyTitle } = await import("../lib/notion");
   const paths = new Map();
-
-  for (const p of config.posts) {
-    if (!p.draft) paths.set(p.slug, true);
-  }
-  for (const p of config.pages) paths.set(p.slug, true);
 
   if (config.rootPageId) {
     const { discoverSite } = await import("../lib/notion");
     const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
-    if (root) {
-      // 预生成构建时已知的子页面（页面 ID 与标题两种形态）；
+    if (root && Array.isArray(root.children)) {
+      // 预生成构建时已知的一级子页面（uri 与页面 ID 两种形态）；
       // 构建后 Notion 里新增的页面由 fallback blocking 按需渲染。
       for (const c of root.children) {
-        paths.set(c.id, true);
-        const slug = slugifyTitle(c.title);
-        if (slug) paths.set(slug, true);
+        if (c.uri) paths.set(c.uri, true);
+        if (c.id) paths.set(c.id, true);
       }
     }
   }
@@ -42,42 +36,63 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps({ params }) {
-  const { config, siteView } = await import("../lib/config");
-  const site = siteView();
+  const { config } = await import("../lib/config");
+  const { resolveSite } = await import("../lib/site");
+  const meta = await resolveSite();
+  const site = meta.site;
   const slug = params.slug;
 
-  if (config.usingExample || !config.rootPageId) {
+  // 站点本身不可用（未配置 / 拉取失败 / 无合规子页面）：首页会报错，子页不必渲染
+  if (meta.mode !== "children") {
     return { notFound: true };
   }
 
-  const { discoverSite, getPageRecordMap, discovered, findPageBySlug, registerChildren } =
+  const { getPageRecordMap, discovered, findPageBySlug, registerChildren, undashed } =
     await import("../lib/notion");
   const { renderPageHtml } = await import("../lib/render");
 
-  const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
+  // children 模式：一级子页面按 uri 直接命中
+  const child = meta.children.find((c) => c.uri === String(slug).toLowerCase());
+  if (child) {
+    const pageId = undashed(child.id);
+    const childMap = await getPageRecordMap(child.id, config.spaceHost);
+    if (!childMap || !childMap.block[pageId]) {
+      return { notFound: true };
+    }
+    const { html } = renderPageHtml(childMap, pageId);
+    return {
+      props: {
+        html,
+        docTitle: child.label,
+        date: "",
+        tags: [],
+        summary: "",
+        site,
+        seoTitle: `${child.label} · ${site.title}`,
+        seoDesc: site.description,
+      },
+      revalidate: config.revalidate,
+    };
+  }
 
-  const post = config.posts.find((p) => p.slug === slug && !p.draft);
-  const page = config.pages.find((p) => p.slug === slug);
-
-  // 解析顺序：配置声明的 pageId > discovered 登记过的路由 > 路由名本身是 32 位页面 ID
+  // 未命中的 slug → 嵌套页兼容路径（只能在 children 模式下）
+  // 解析顺序：discovered 登记过的路由 > 路由名本身是 32 位页面 ID
   // > 逐层查找标题 slug（覆盖深层页面在冷启动实例上的短地址）
-  let pageId = post?.pageId || page?.pageId || null;
-  if (!pageId) {
-    for (const [pid, d] of discovered) {
-      if (d.slug === slug) {
-        pageId = pid;
-        break;
-      }
+  let pageId = null;
+  for (const [pid, d] of discovered) {
+    if (d.slug === slug) {
+      pageId = pid;
+      break;
     }
   }
   if (!pageId && /^[0-9a-f]{32}$/i.test(slug)) pageId = slug.toLowerCase();
-  if (!pageId && root) {
+  if (!pageId) {
     pageId = await findPageBySlug(config.rootPageId, slug, { spaceHost: config.spaceHost });
   }
   if (!pageId) return { notFound: true };
 
   if (!discovered.has(pageId)) {
-    discovered.set(pageId, { slug, title: post?.title || page?.title || "" });
+    discovered.set(pageId, { slug, title: "" });
   }
 
   const recordMap = await getPageRecordMap(pageId, config.spaceHost);
@@ -89,18 +104,18 @@ export async function getStaticProps({ params }) {
   registerChildren(recordMap, pageId);
 
   const { html, title } = renderPageHtml(recordMap, pageId);
-  const docTitle = post?.title || page?.title || title || site.title;
+  const docTitle = discovered.get(pageId)?.title || title || site.title;
 
   return {
     props: {
       html,
       docTitle,
-      date: post?.date || page?.date || "",
-      tags: post?.tags || page?.tags || [],
-      summary: post?.summary || page?.summary || "",
+      date: "",
+      tags: [],
+      summary: "",
       site,
       seoTitle: `${docTitle} · ${site.title}`,
-      seoDesc: post?.summary || page?.summary || site.description,
+      seoDesc: site.description,
     },
     revalidate: config.revalidate,
   };

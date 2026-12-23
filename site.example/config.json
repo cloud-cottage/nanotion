@@ -3,7 +3,8 @@
   "_notionPageId": "支持三种写法：32位页面ID、带横线ID、或整条 notion.site / notion.so 链接",
   "notionPageId": "",
 
-  "title": "My nanotion",
+  "_title": "已弃用：站点标题自动取 Notion 根页面（NOTION_PAGE_ID 对应的那个页面）的标题，无需在此配置（后台 title 字段已删）；仅在根页取不到（拉取失败或标题为空）时回落本字段（环境变量 NANOTION_TITLE，别名 SITE_TITLE），再没有则用 nanotion",
+  "title": "",
   "description": "一个由 Notion 驱动的极简个人站",
 
   "_language": "站点语言：只能是 zh / en / fr / de，默认 zh（环境变量 NANOTION_LANGUAGE，别名 SITE_LANGUAGE）。影响 html 的 lang 属性（zh-CN / en / fr / de）、页脚条款与隐私链接文字、/terms 与 /privacy 页面标题与默认正文（未配置 NANOTION_TERMS / NANOTION_PRIVACY 时按语言取默认文本）、子页面「返回首页」文案、首页抓取失败提示与未配置引导页、管理员登录模态框；Notion 正文内容不会被翻译。",
@@ -15,9 +16,9 @@
   "_colorScheme": "色系主题：只能是 blue、green、purple、orange，默认 blue（环境变量 NANOTION_COLOR_SCHEME，别名 SITE_COLOR_SCHEME）。只控制品牌色——主色 --accent、悬停强调色 --accent-hover、柔和浅底辅助色 --accent-soft、主色前景文字 --accent-fg；不改变背景/文字/边框等明暗令牌。与 theme（日间夜间模式）是两个独立维度、可任意组合，例如 日间 + 紫系、夜间 + 绿系；生效方式是写到 html 元素的 data-color-scheme 属性上。",
   "colorScheme": "blue",
 
-  "_faviconSvg": "可选：整段 <svg>…</svg> 源码（浏览器标签页图标），填 NANOTION_FAVICON_SVG；空则回落到内置 public/favicon.svg。必须是完整的单根 <svg>…</svg>（有根开始标签与 </svg> 闭合），只贴 <path>/<rect> 等子元素片段或含脚本等不安全内容都会被拒绝并回落默认图标。",
+  "_faviconSvg": "已弃用（后台已删除该字段）：站点图标默认取 Notion 根页图标（根页的 page icon），本字段仅在根页无图标时作回落——整段 <svg>…</svg> 源码（浏览器标签页图标），填 NANOTION_FAVICON_SVG；仍无则回落到内置 public/favicon.svg。必须是完整的单根 <svg>…</svg>（有根开始标签与 </svg> 闭合），只贴 <path>/<rect> 等子元素片段或含脚本等不安全内容都会被拒绝并回落默认图标。",
   "faviconSvg": "",
-  "_logoSvg": "可选：整段 <svg>…</svg> 源码（页头品牌图标），填 NANOTION_LOGO_SVG；空则回落 favicon。同样做安全清理，并要求完整的单根 <svg>…</svg>（有根开始标签与 </svg> 闭合），只贴 <path>/<rect> 等子元素片段会被拒绝。旧变量 NANOTION_ICON_SVG / NANOTION_FAVICON / NANOTION_AVATAR 仍兼容读取，但已不再展示于后台。",
+  "_logoSvg": "可选：整段 <svg>…</svg> 源码（页头品牌图标），填 NANOTION_LOGO_SVG；不填则跟随根页图标（根页的 page icon），根页也无图标时再按 favicon 回落链兜底。同样做安全清理，并要求完整的单根 <svg>…</svg>（有根开始标签与 </svg> 闭合），只贴 <path>/<rect> 等子元素片段会被拒绝。旧变量 NANOTION_ICON_SVG / NANOTION_FAVICON / NANOTION_AVATAR 仍兼容读取，但已不再展示于后台。",
   "logoSvg": "",
   "_terms": "可选：用户协议正文（Markdown），填 NANOTION_TERMS；不填则显示仓库内置默认文本（/terms）",
   "terms": "",
@@ -27,7 +28,7 @@
   "_revalidate": "程序内部值，不由用户配置：内容缓存再验证秒数固定默认 300 秒（Notion 内容更新最迟 5 分钟生效），后台不再展示该字段；旧环境变量 NANOTION_REVALIDATE 仍被读取生效（老部署不受影响），一般无需设置",
   "revalidate": 300,
 
-  "_posts": "可选：把文章元数据放在这里而不是 Notion 数据库里，省下大量 block。每篇文章在 Notion 里只需一个纯正文页面。",
+  "_posts": "已不再生效：文章路由与首页文章列表都不再读取本字段（文章请用根页一级子页面，标题写成 uri:标题）；本字段仅作字段说明保留。",
   "posts": [
     {
       "slug": "hello-world",
@@ -40,10 +41,10 @@
     }
   ],
 
-  "_pages": "可选：独立页面（关于我、作品集等），同样只存 pageId 与展示名",
+  "_pages": "已不再生效：不再生成页面路由；独立页面（关于我、作品集等）请用根页一级子页面（uri:标题）组织，本字段仅作字段说明保留。",
   "pages": [],
 
-  "_nav": "可选：顶部导航。不填则自动根据 pages/posts 生成",
+  "_nav": "已不再生效：顶部导航只由根页一级子页面自动生成（子页面标题 uri:标题），NANOTION_NAV 与本字段都不再读取",
   "nav": [],
 
   "_footer": "可选。注意：页脚末尾会自动追加 Powered by nanotion 署名，无需在此重复",

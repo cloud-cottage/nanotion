@@ -1,5 +1,6 @@
 import Head from "next/head";
-import { config, siteView } from "../lib/config";
+import { config } from "../lib/config";
+import { resolveSite } from "../lib/site";
 import { renderMarkdown } from "../lib/markdown";
 import { defaultPrivacy } from "../lib/legal-defaults";
 import { uiStrings } from "../lib/i18n";
@@ -24,10 +25,11 @@ export default function PrivacyPage({ content, site, lang }) {
 }
 
 export async function getStaticProps() {
+  const meta = await resolveSite();
   return {
     props: {
       content: config.privacy || defaultPrivacy(config.language),
-      site: siteView(),
+      site: meta.site,
       lang: config.language,
     },
   };

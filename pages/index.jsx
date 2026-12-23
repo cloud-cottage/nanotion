@@ -1,45 +1,45 @@
-import Link from "next/link";
 import { uiStrings } from "../lib/i18n";
 
 /**
  * 首页。
  * - 未配置（环境变量为空）：显示引导页。
- * - 已配置：渲染 Notion 根页面正文；若配置了 posts 则附带文章列表。
+ * - 根页拉取失败（fetchfail）：显示错误页。
+ * - 根页没有合规一级子页面（nochildren）：显示「缺少子页面」报错页，
+ *   不再回退旧行为（旧 nav / 根页正文 / 文章列表都已移除）。
+ * - children 模式：渲染第一个一级子页面的正文。
  */
 export async function getStaticProps() {
-  const { config, siteView } = await import("../lib/config");
-  const site = siteView();
+  const { config } = await import("../lib/config");
+  const { resolveSite } = await import("../lib/site");
+  const meta = await resolveSite();
 
   if (config.usingExample || !config.rootPageId) {
-    return { revalidate: false, props: { unconfigured: true, site } };
+    return { revalidate: false, props: { unconfigured: true, site: meta.site } };
   }
 
-  const { discoverSite } = await import("../lib/notion");
+  // 根页面拉取失败：错误页（不崩、不重试循环）
+  if (meta.mode === "fetchfail") {
+    return { revalidate: config.revalidate, props: { fetchError: true, site: meta.site } };
+  }
+
+  // 根页下没有合规一级子页面：报错页（不回退旧行为）
+  if (meta.mode === "nochildren") {
+    return { revalidate: config.revalidate, props: { noChildren: true, site: meta.site } };
+  }
+
+  // children 模式：首页 = 第一个一级子页面的正文
+  const { getPageRecordMap, undashed } = await import("../lib/notion");
   const { renderPageHtml } = await import("../lib/render");
-
-  const root = await discoverSite(config.rootPageId, config.maxCrawlPages, config.spaceHost);
-  if (!root) {
-    return { revalidate: config.revalidate, props: { fetchError: true, site } };
+  const pageId = undashed(meta.home.id);
+  const childMap = await getPageRecordMap(meta.home.id, config.spaceHost);
+  if (!childMap || !childMap.block[pageId]) {
+    return { revalidate: config.revalidate, props: { fetchError: true, site: meta.site } };
   }
-
-  const { html } = renderPageHtml(root.recordMap, config.rootPageId);
-
-  const posts = config.posts
-    .filter((p) => !p.draft)
-    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
-
-  return {
-    revalidate: config.revalidate,
-    props: {
-      rootHtml: html,
-      posts,
-      showList: posts.length > 0,
-      site,
-    },
-  };
+  const { html } = renderPageHtml(childMap, pageId);
+  return { revalidate: config.revalidate, props: { rootHtml: html, site: meta.site } };
 }
 
-export default function Home({ unconfigured, fetchError, rootHtml, posts = [], showList, site }) {
+export default function Home({ unconfigured, fetchError, noChildren, rootHtml, site }) {
   // 语言取自 siteView 的 site.language，缺省按中文处理
   const lang = (site && site.language) || "zh";
   const t = uiStrings(lang);
@@ -53,37 +53,16 @@ export default function Home({ unconfigured, fetchError, rootHtml, posts = [], s
       </div>
     );
   }
+  if (noChildren) {
+    return (
+      <div className="setup">
+        <h2>{t.noChildrenTitle}</h2>
+        <p>{t.noChildrenBody}</p>
+      </div>
+    );
+  }
 
-  return (
-    <>
-      <div className="nb home-root" dangerouslySetInnerHTML={{ __html: rootHtml || "<div></div>" }} />
-      {showList && (
-        <section className="posts">
-          {posts.map((p) => (
-            <PostCard key={p.slug} post={p} />
-          ))}
-        </section>
-      )}
-    </>
-  );
-}
-
-function PostCard({ post }) {
-  return (
-    <Link href={`/${post.slug}`} className="post-card">
-      <h3>{post.title}</h3>
-      {post.summary && <p>{post.summary}</p>}
-      {Array.isArray(post.tags) && post.tags.length > 0 && (
-        <div className="post-tags">
-          {post.tags.map((t) => (
-            <span key={t} className="post-tag">
-              {t}
-            </span>
-          ))}
-        </div>
-      )}
-    </Link>
-  );
+  return <div className="nb home-root" dangerouslySetInnerHTML={{ __html: rootHtml || "<div></div>" }} />;
 }
 
 function SetupGuide({ lang }) {
