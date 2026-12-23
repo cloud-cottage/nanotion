@@ -24,7 +24,7 @@
   "_privacy": "可选：隐私条款正文（Markdown），填 NANOTION_PRIVACY；不填则显示仓库内置默认文本（/privacy）",
   "privacy": "",
 
-  "_revalidate": "构建后按需再验证秒数，Notion 内容更新最迟在此间隔后生效",
+  "_revalidate": "程序内部值，不由用户配置：内容缓存再验证秒数固定默认 300 秒（Notion 内容更新最迟 5 分钟生效），后台不再展示该字段；旧环境变量 NANOTION_REVALIDATE 仍被读取生效（老部署不受影响），一般无需设置",
   "revalidate": 300,
 
   "_posts": "可选：把文章元数据放在这里而不是 Notion 数据库里，省下大量 block。每篇文章在 Notion 里只需一个纯正文页面。",

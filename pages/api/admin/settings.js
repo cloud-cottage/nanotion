@@ -67,7 +67,7 @@ export default async function handler(req, res) {
     for (const key of Object.keys(values)) {
       const def = SETTINGS.find((item) => item.key === key);
       if (!def) {
-        return res.status(400).json({ ok: false, error: "invalid_field", field: key, message: "未知字段：" + key });
+        return res.status(400).json({ ok: false, error: "invalid_field", field: key, code: "unknown_field", message: "未知字段：" + key });
       }
       const result = validateField(key, values[key]);
       if (!result.ok) {
@@ -75,6 +75,7 @@ export default async function handler(req, res) {
           ok: false,
           error: "invalid_field",
           field: key,
+          code: result.code || "unknown_field",
           message: def.label + "、" + result.error,
         });
       }

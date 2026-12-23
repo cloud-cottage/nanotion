@@ -81,7 +81,7 @@ nanotion 的思路是**职责分离**：文章标题/日期/标签/摘要、站�
 | `logoSvg` | `NANOTION_LOGO_SVG`（别名 `SITE_LOGO_SVG`） | **整段 SVG 源码**，页头品牌图标，见下文「图标定制」。 |
 | `terms` | `NANOTION_TERMS` | 用户协议正文（Markdown），渲染在 `/terms`；不填显示按 `language` 取的内置默认文本。 |
 | `privacy` | `NANOTION_PRIVACY` | 隐私条款正文（Markdown），渲染在 `/privacy`；不填显示按 `language` 取的内置默认文本。 |
-| `revalidate` | `NANOTION_REVALIDATE` | ISR 再验证秒数。改完 Notion 内容，最迟在此间隔后生效。 |
+| `revalidate` | `NANOTION_REVALIDATE` | **程序内部值，后台不再展示**：内容缓存再验证固定默认 300 秒（改完 Notion 内容最迟 5 分钟生效），无需也无法在后台定制；旧环境变量 `NANOTION_REVALIDATE` 仍会被读取生效（老部署不受影响），一般无需设置。 |
 | `maxCrawlPages` | `NANOTION_MAX_CRAWL_PAGES` | 自动发现子页面的数量上限。 |
 | `posts[]` | `NANOTION_POSTS`（JSON 数组） | 文章索引，用来给文章配自定义短地址、日期、标签、摘要、封面文案。每篇文章在 Notion 里仍只需**一个纯正文页面**。`draft: true` 可临时隐藏。 |
 | `pages[]` | `NANOTION_PAGES`（JSON 数组） | 独立页面（关于我、作品等），结构同 posts。 |
@@ -237,7 +237,7 @@ NANOTION_TITLE=我的站点
   - `NANOTION_VERCEL_PROJECT_ID`：可选，仅在本地调试、项目未开启「自动暴露系统环境变量」或要指定另一个项目时才手动添加，值可为项目 ID 或项目名（覆盖自动识别）。
   - `VERCEL_TEAM_ID`：可选，团队项目才需要。
   - 没配 `VERCEL_TOKEN` 时，后台仍可登录但保存会报错并把原因写在页面上。
-- **后台可改的 15 个字段**（后台里 `theme` 的显示名为「Theme / 日间夜间模式」，仍是 `light`/`dark`/`system`；新增「Color Scheme / 色系主题」，取值 `blue`/`green`/`purple`/`orange`）：
+- **后台可改的 14 个字段**（后台里 `theme` 的显示名为「Theme / 日间夜间模式」，仍是 `light`/`dark`/`system`；「Color Scheme / 色系主题」取值 `blue`/`green`/`purple`/`orange`）：
 
   | 字段 | 环境变量 |
   | --- | --- |
@@ -249,7 +249,6 @@ NANOTION_TITLE=我的站点
   | `notionPageId` | `NOTION_PAGE_ID` |
   | `faviconSvg` | `NANOTION_FAVICON_SVG` |
   | `logoSvg` | `NANOTION_LOGO_SVG` |
-  | `revalidate` | `NANOTION_REVALIDATE` |
   | `nav` | `NANOTION_NAV` |
   | `footer` | `NANOTION_FOOTER` |
   | `headerHtml` | `NANOTION_HEADER_HTML` |
@@ -258,6 +257,8 @@ NANOTION_TITLE=我的站点
   | `privacy` | `NANOTION_PRIVACY` |
 
   注：`nav` 与 `footer` 在后台里填 JSON；字段写成单字段环境变量后会覆盖 `NANOTION_CONFIG` 大 JSON 里的同名字段（配置源码里单字段变量优先于大 JSON）。
+- **界面分四个 tab**：外观（Language / Theme / Color Scheme）、基础（title / description / notionPageId / faviconSvg / logoSvg）、导航与页脚（nav / footer / headerHtml / footerHtml）、法务（terms / privacy）。保存按钮全局只有一个、**只提交有改动的字段**，存在未保存修改的 tab 会做标记。
+- **后台界面语言跟随站点 `language`**（`zh` / `en` / `fr` / `de`）：页面标题、tab 名、字段名、选项名、提示与错误文案全部随语言切换，未配置登录时也随语言。
 - **安全与限制**：登录态是 8 小时有效的 HttpOnly 签名 cookie；在 Vercel 改密码后旧登录态自动失效；登录失败限流为每个 IP（实例内）10 分钟内 5 次，超了回 429；邮箱格式与密码不符统一回「邮箱或密码不正确」，不区分是哪一个错；不提供忘记密码；后台页面与 API 响应均不缓存。
 - **快速配置表**：
 
